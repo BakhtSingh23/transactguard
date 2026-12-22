@@ -59,7 +59,21 @@ services:
         condition: service_healthy
       api:
         condition: service_started
+      merchant_mock:
+        condition: service_started
     networks: [app_net]
+
+  merchant_mock:
+    build:
+      context: ./merchant_mock
+    environment:
+      MOCK_WEBHOOK_SECRET: ${MOCK_WEBHOOK_SECRET}
+      MOCK_FAIL_FIRST_N: ${MOCK_FAIL_FIRST_N:-0}
+    depends_on:
+      api:
+        condition: service_started
+    networks: [app_net]
+    # Internal only: the receiver is reachable from the worker, never from the host.
 
 volumes:
   db_data:

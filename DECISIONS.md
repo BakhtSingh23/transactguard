@@ -109,10 +109,42 @@ tie.
     paths use the atomic PostgreSQL upsert; the in-memory store exists so the smoke
     harness can exercise the same limiter contract.
 
+## Webhooks
+
+29. **The delivery row is written inside the payment's transaction, and the
+    worker sends it afterwards.** That is the outbox pattern: no webhook can be
+    announced for a payment that rolled back, and none can be lost after one that
+    committed.
+30. **The endpoint secret is shown once, at creation, and never again.** Listing
+    endpoints returns no secret. A merchant that loses it registers a new endpoint.
+    The secret is stored AES-256-GCM encrypted with the row ID as associated data.
+31. **`DELETE /webhook-endpoints/{id}` deactivates rather than deletes.** Delivery
+    history is evidence; deleting the endpoint would cascade it away. A disabled
+    endpoint's pending deliveries are marked failed with `endpoint_removed`.
+32. **URL policy: allowlist first, then address checks.** The hostname must be on
+    `WEBHOOK_ALLOWED_HOSTS`; IP literals are refused even if listed (a literal
+    cannot be re-resolved and therefore cannot be re-checked); the hostname is
+    resolved before every send; loopback, link-local/metadata, multicast, reserved
+    and unspecified addresses are always refused; redirects are never followed, so
+    a 3xx counts as a failed delivery. This is stricter than the specification
+    requires, which only says "allow only configured hosts".
+33. **A blocked URL fails the delivery instead of retrying.** Retrying a policy
+    refusal would hammer a host that will never be allowed.
+34. **The retry ladder is exactly 1 min, 5 min, 30 min, 2 h, 12 h, then failed**,
+    counted from the failed attempt. `POST /webhook-deliveries/{id}/retry` resets a
+    delivery to pending with a zero attempt count so an operator can drive it again
+    after fixing their receiver.
+35. **Delivery bodies are canonical JSON** (`sort_keys`, no whitespace) so the
+    signed bytes are reproducible from the stored payload. The receiver signs and
+    verifies the raw body it received, not a re-serialised version.
+36. **The mock receiver keeps de-duplication state in memory**, bounded to the
+    last 500 event IDs. It is a lab receiver, not a production endpoint; the
+    specification only asks that repeated event IDs be ignored.
+
 ## Known limits
 
 - No real card network, no real money, no PCI scope.
-- Webhooks, the lab target, the scanner, ZAP, the dashboard and the Playwright run
-  are not built yet (phases 4-7).
-- Compose, migrations against a live database, and every concurrency test are
-  written but unexecuted on this machine.
+- The lab target, the scanner, ZAP, the dashboard and the Playwright run are not
+  built yet (phases 5-7).
+- Compose, migrations against a live database, container-to-container webhook
+  delivery and every concurrency test are written but unexecuted on this machine.

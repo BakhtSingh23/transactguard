@@ -19,6 +19,7 @@ from app.core.errors import AppError, NotFoundError
 from app.models.base import utcnow
 from app.models.payment import Payment, PaymentEvent, PaymentMethod, Refund
 from app.services import state_machine as sm
+from app.services.webhooks import enqueue_event
 from app.services.audit import AuditService
 from app.services.test_cards import detect_brand, lookup_test_card, normalise_card_number
 
@@ -223,6 +224,13 @@ async def authorize_payment(
         request_id=meta.request_id,
         metadata={"amount": amount, "currency": currency, "status": target},
     )
+    # Outbox: written in the same transaction as the payment change.
+    await enqueue_event(
+        session,
+        merchant_id=merchant_id,
+        event_type="payment.authorized" if target == sm.AUTHORIZED else "payment.failed",
+        payment=payment,
+    )
     return payment
 
 
@@ -267,6 +275,9 @@ async def capture_payment(
         request_id=meta.request_id,
         metadata={"amount": payment.captured_amount, "currency": payment.currency},
     )
+    await enqueue_event(
+        session, merchant_id=payment.merchant_id, event_type="payment.captured", payment=payment
+    )
     return payment
 
 
@@ -293,6 +304,9 @@ async def void_payment(
         ip=meta.ip,
         request_id=meta.request_id,
         metadata={"currency": payment.currency},
+    )
+    await enqueue_event(
+        session, merchant_id=payment.merchant_id, event_type="payment.voided", payment=payment
     )
     return payment
 
@@ -353,6 +367,9 @@ async def refund_payment(
         ip=meta.ip,
         request_id=meta.request_id,
         metadata={"amount": requested, "refund_id": str(refund.id), "status": payment.status},
+    )
+    await enqueue_event(
+        session, merchant_id=payment.merchant_id, event_type="payment.refunded", payment=payment
     )
     return payment, refund
 

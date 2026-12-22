@@ -88,6 +88,9 @@ class Settings(BaseSettings):
     CORS_ORIGINS: str = "http://localhost:5173"
     WEBHOOK_ALLOWED_HOSTS: str = "merchant_mock,localhost"
     SEED_PASSWORD: str = ""
+    # Shared with the merchant_mock container so the seeded endpoint verifies.
+    MOCK_WEBHOOK_SECRET: str = ""
+    MOCK_FAIL_FIRST_N: int = 0
 
     ZAP_API_KEY: str = ""
 

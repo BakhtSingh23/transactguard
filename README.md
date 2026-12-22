@@ -4,7 +4,7 @@ A simulated payment gateway, plus a scanner that attacks it and reports what it 
 
 Built to the TransactGuard build specification (Dec 22, 2026).
 
-**Status: phases 1-3 are built** (foundation, identity, payments). Phases 4-8 (webhooks, scanner, ZAP, dashboard, finish) are next. See `PROGRESS.md` for exactly what runs and what does not yet.
+**Status: phases 1-4 are built** (foundation, identity, payments, protection). Phases 5-8 (scanner, ZAP, dashboard, finish) are next. See `PROGRESS.md` for exactly what runs and what does not yet.
 
 ---
 
@@ -12,7 +12,7 @@ Built to the TransactGuard build specification (Dec 22, 2026).
 
 | Area | State |
 | --- | --- |
-| Compose stack (db, api, worker) | Written. **Not run** in this build environment (no Docker daemon). |
+| Compose stack (db, api, worker, merchant_mock) | Written. **Not run** in this build environment (no Docker daemon). |
 | Alembic migrations, incl. append-only audit trigger | Written, compiles to PostgreSQL DDL. **Not applied** to a live database here. |
 | Config with fail-fast secret checks | Done and unit-tested. |
 | Health and readiness routes | Done and tested. |
@@ -22,7 +22,10 @@ Built to the TransactGuard build specification (Dec 22, 2026).
 | Card tokenisation, AES-256-GCM field encryption | Done and tested. |
 | Payment states, capture, void, refund | Done and tested, every transition. |
 | Idempotent writes | Done and tested (replay, mismatch, in-flight). |
-| Webhooks, rate limiting on Postgres, scanner, ZAP, dashboard | Not built yet. |
+| Signed webhooks with the outbox pattern, retry ladder, SSRF guard | Done and tested (17 API/worker tests, 37 unit tests). |
+| merchant_mock receiver (signature, 300 s window, event de-duplication) | Written. **Not run** as a container here. |
+| Rate limiting (login, register, payment writes, general) | Done. The PostgreSQL store is written; only the in-memory store has been executed here. |
+| Scanner, ZAP, dashboard | Not built yet (phases 5-7). |
 
 ---
 
@@ -38,6 +41,7 @@ Fill in four values in `.env`:
 ```bash
 python -c "import secrets; print(secrets.token_urlsafe(48))"          # JWT_SECRET
 python -c "import base64,os; print(base64.b64encode(os.urandom(32)).decode())"  # ENCRYPTION_KEY
+python -c "import secrets; print(secrets.token_urlsafe(32))"          # MOCK_WEBHOOK_SECRET
 # POSTGRES_PASSWORD: any strong password, also pasted into DATABASE_URL
 # SEED_PASSWORD: 12+ characters for the demo accounts
 ```
@@ -80,6 +84,10 @@ curl -s -X POST localhost:8000/api/v1/payments/<payment id>/refunds \
   -H "Authorization: Bearer $TOKEN" -H 'Idempotency-Key: demo-3' -H 'Content-Type: application/json' \
   -d '{"amount":50000,"reason":"partial return"}' | jq
 ```
+
+# 5. Webhooks: the seed registered the merchant_mock receiver, so capture already
+#    produced a delivery. Watch the retry ladder by setting MOCK_FAIL_FIRST_N=2.
+curl -s localhost:8000/api/v1/webhook-deliveries -H "Authorization: Bearer $TOKEN" | jq
 
 Try the same `Idempotency-Key` twice: the second call replays the first response and no second payment exists. Change the body under the same key: 422. Refund more than was captured: 422. Capture a voided payment: 409.
 
@@ -125,6 +133,8 @@ docker-compose.yml  .env.example  Makefile
 - **Encryption**: AES-256-GCM, fresh 12-byte nonce, the row ID as associated data, `key_version` stored beside each value so keys can rotate.
 - **Audit chain**: `hash = SHA-256(prev_hash + canonical_json(entry))`. `seq` is assigned under a PostgreSQL advisory lock so the hash exists before the single INSERT (the trigger forbids later UPDATEs). `/api/v1/audit-logs/verify` reports the first broken entry.
 - **Idempotency**: the `(merchant_id, key)` unique constraint picks the winner. Same key + same body replays the stored response; different body is 422; still in progress is 409; keys expire after 24 hours.
+- **Webhooks**: a delivery row is written in the same transaction as the payment change (outbox), then sent by the worker with `X-TG-Signature: t=<unix>,v1=<hex HMAC-SHA256(secret, t + "." + raw_body)>`. Retries at 1 min, 5 min, 30 min, 2 h and 12 h, then failed. The receiver compares in constant time, rejects timestamps older than 300 seconds and ignores repeated event IDs.
+- **Webhook URLs**: only hosts on `WEBHOOK_ALLOWED_HOSTS` are accepted, IP literals are refused outright, the hostname is re-resolved before every send, loopback and link-local (metadata) addresses are blocked, and redirects are never followed.
 - **Transport**: 64 KB body limit, strict CORS allowlist, security headers, no stack traces, request IDs on every response, passwords/tokens/card numbers redacted in logs.
 
 ## Test cards
@@ -148,11 +158,12 @@ make test-smoke  # no database server needed: unit tests + API smoke suite
 
 - `backend/tests/unit` — pure logic: config, crypto, JWT, permissions, state machine, idempotency hashing, audit chain, rate-limit maths, redaction, test cards.
 - `backend/tests/smoke` — the real app over SQLite: registration, lockout, refresh reuse, permissions, cross-merchant 404s, the full payment lifecycle, idempotency, encryption at rest, audit verification.
+- `backend/tests/smoke/test_webhook_delivery.py` — endpoint CRUD, secret shown once, outbox rows written with the payment, real HMAC verification against a stub receiver, the retry ladder, SSRF refusal at send time, retry endpoint.
 - `backend/tests/integration` — needs PostgreSQL: 20 parallel requests with one key, parallel refunds, the audit trigger, the money CHECK constraint, rate limiting. **Skipped when no database is reachable**, and reported as skipped, never as passed.
 
 ## Known limits
 
 - No real card network, no real money, no PCI scope. Amounts are simulated.
 - `APP_MODE=lab` and the flaw switches arrive with the scanner (phase 5).
-- The frontend does not exist yet (phase 7), so Compose runs db, api and worker only.
+- The frontend does not exist yet (phase 7), so Compose runs db, api, worker and merchant_mock only.
 - SQLite is supported only for the local smoke harness; PostgreSQL is the only supported deployment.

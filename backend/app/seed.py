@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import uuid
 
 from sqlalchemy import select
 
@@ -17,6 +18,7 @@ from app.core.db import get_database
 from app.core.redaction import install_redaction
 from app.core.security import hash_password
 from app.models.merchant import Merchant
+from app.models.webhook import WEBHOOK_EVENTS, WebhookEndpoint
 from app.models.user import User
 from app.services import payments as payment_service
 from app.services.encryption import get_cipher
@@ -112,6 +114,24 @@ async def seed() -> None:
                     merchant_id=merchant.id,
                     password=password,
                 )
+
+            if settings.MOCK_WEBHOOK_SECRET:
+                endpoint_id = uuid.uuid4()
+                slug = entry["merchant"].lower().replace(" ", "-")
+                sealed = cipher.encrypt(settings.MOCK_WEBHOOK_SECRET, endpoint_id)
+                session.add(
+                    WebhookEndpoint(
+                        id=endpoint_id,
+                        merchant_id=merchant.id,
+                        url=f"http://merchant_mock:9000/webhooks/{slug}",
+                        secret_enc=sealed.ciphertext,
+                        secret_key_version=sealed.key_version,
+                        events=list(WEBHOOK_EVENTS),
+                        active=True,
+                        description="merchant_mock demo receiver",
+                    )
+                )
+                await session.flush()
 
             meta = RequestMeta(actor_id=owner.id, ip="127.0.0.1", request_id="seed")
             method = await payment_service.create_payment_method(

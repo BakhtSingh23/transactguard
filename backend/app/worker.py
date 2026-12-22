@@ -1,10 +1,4 @@
-"""Background worker.
-
-Phase 1 ships the process, its configuration checks and a clean shutdown path.
-Job handling (webhook delivery in phase 4, scans in phase 5) is added by the
-phase that needs it; until then the worker idles and says so, rather than
-pretending to process a queue it does not have.
-"""
+"""Background worker: webhook delivery now, scan jobs from phase 5."""
 
 from __future__ import annotations
 
@@ -16,10 +10,12 @@ from app import __version__
 from app.core.config import ConfigError, get_settings
 from app.core.db import get_database
 from app.core.redaction import install_redaction
+from app.services.webhooks import process_due_deliveries
 
 logger = logging.getLogger("transactguard.worker")
 
-IDLE_INTERVAL_SECONDS = 5.0
+POLL_INTERVAL_SECONDS = 5.0
+BATCH_SIZE = 10
 
 
 async def run(stop: asyncio.Event) -> None:
@@ -31,11 +27,18 @@ async def run(stop: asyncio.Event) -> None:
         settings.APP_MODE,
         "postgres" if settings.database_is_postgres else "sqlite",
     )
-    logger.info("worker has no job handlers yet; webhooks arrive in phase 4")
     try:
         while not stop.is_set():
             try:
-                await asyncio.wait_for(stop.wait(), timeout=IDLE_INTERVAL_SECONDS)
+                processed = await process_due_deliveries(
+                    database.session_factory, limit=BATCH_SIZE
+                )
+                if processed:
+                    logger.info("delivered %s webhook(s)", processed)
+            except Exception:  # a bad delivery must not kill the worker
+                logger.exception("webhook delivery pass failed")
+            try:
+                await asyncio.wait_for(stop.wait(), timeout=POLL_INTERVAL_SECONDS)
             except asyncio.TimeoutError:
                 continue
     finally:

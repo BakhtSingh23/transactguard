@@ -6,6 +6,7 @@ from app.models.payment import Payment, PaymentEvent, PaymentMethod, Refund
 from app.models.rate_limit import RateLimitBucket
 from app.models.token import RefreshToken
 from app.models.user import User
+from app.models.webhook import WebhookDelivery, WebhookEndpoint
 
 __all__ = [
     "AuditLog",
@@ -19,4 +20,6 @@ __all__ = [
     "RefreshToken",
     "Refund",
     "User",
+    "WebhookDelivery",
+    "WebhookEndpoint",
 ]
