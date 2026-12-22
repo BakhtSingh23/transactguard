@@ -1,0 +1,83 @@
+"""TransactGuard API application factory."""
+
+from __future__ import annotations
+
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app import __version__
+from app.api import health
+from app.api.router import api_router
+from app.core.config import ConfigError, Settings, get_settings
+from app.core.db import get_database
+from app.core.errors import install_error_handlers
+from app.core.middleware import BodySizeLimitMiddleware, RequestContextMiddleware
+from app.core.redaction import install_redaction
+
+logger = logging.getLogger("transactguard")
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    try:
+        settings = settings or get_settings()
+    except ConfigError as exc:
+        # Stop at startup with a clear message instead of failing on first use.
+        raise SystemExit(str(exc)) from exc
+
+    install_redaction(settings.LOG_LEVEL)
+    if settings.database_is_sqlite:
+        logger.warning(
+            "DATABASE_URL points at SQLite. This is supported only for the local "
+            "smoke harness; the real deployment must use PostgreSQL."
+        )
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        logger.info(
+            "startup mode=%s version=%s database=%s",
+            settings.APP_MODE,
+            __version__,
+            "postgres" if settings.database_is_postgres else "sqlite",
+        )
+        yield
+        database = get_database()
+        await database.dispose()
+
+    app = FastAPI(
+        title="TransactGuard",
+        version=__version__,
+        description="Simulated payment gateway with an API security scanner.",
+        lifespan=lifespan,
+        docs_url="/docs" if settings.APP_MODE != "production" else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if settings.APP_MODE != "production" else None,
+    )
+    app.state.settings = settings
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Request-ID"],
+        expose_headers=["X-Request-ID", "Retry-After"],
+        max_age=600,
+    )
+    app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.MAX_BODY_BYTES)
+    app.add_middleware(
+        RequestContextMiddleware, enable_hsts=settings.APP_MODE == "production"
+    )
+
+    install_error_handlers(app)
+    app.include_router(api_router)
+    # Health checks answer at the root as well, for container probes.
+    app.include_router(health.router)
+    return app
+
+
+# Uvicorn loads this as a factory: `uvicorn app.main:create_app --factory`.
+# Building the app at import time would raise SystemExit on a bad config during
+# an unrelated import (tests, Alembic), which is worse than a clear startup error.

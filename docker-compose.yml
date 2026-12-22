@@ -1,0 +1,69 @@
+name: transactguard
+
+x-backend-env: &backend-env
+  APP_MODE: ${APP_MODE:-development}
+  DATABASE_URL: ${DATABASE_URL}
+  JWT_SECRET: ${JWT_SECRET}
+  ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+  ENCRYPTION_KEY_VERSION: ${ENCRYPTION_KEY_VERSION:-1}
+  CORS_ORIGINS: ${CORS_ORIGINS}
+  WEBHOOK_ALLOWED_HOSTS: ${WEBHOOK_ALLOWED_HOSTS}
+  SEED_PASSWORD: ${SEED_PASSWORD}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-transactguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-transactguard}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-transactguard} -d ${POSTGRES_DB:-transactguard}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [app_net]
+    # No published port: the database is reachable only inside the Compose network.
+
+  api:
+    build:
+      context: ./backend
+    environment: *backend-env
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000 --proxy-headers"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks: [app_net]
+
+  worker:
+    build:
+      context: ./backend
+    environment: *backend-env
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
+    networks: [app_net]
+
+volumes:
+  db_data:
+
+networks:
+  app_net:
+    driver: bridge
