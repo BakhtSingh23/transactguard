@@ -3,6 +3,8 @@ __pycache__/
 .venv/
 venv/
 .env
+.env.*
+!.env.example
 *.egg-info/
 .pytest_cache/
 .coverage
@@ -13,4 +15,11 @@ dist/
 build/
 .DS_Store
 *.log
+# Local databases and dumps must never be committed.
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.sql
+!backend/alembic/versions/*.py
 artifacts/
