@@ -62,6 +62,7 @@ async def received() -> dict[str, Any]:
 
 @app.post("/webhooks/{merchant_slug}")
 async def receive(merchant_slug: str, request: Request) -> JSONResponse:
+    global fail_first_n
     body = await request.body()
     _attempts["count"] += 1
 

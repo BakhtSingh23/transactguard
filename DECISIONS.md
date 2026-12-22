@@ -137,7 +137,12 @@ tie.
 35. **Delivery bodies are canonical JSON** (`sort_keys`, no whitespace) so the
     signed bytes are reproducible from the stored payload. The receiver signs and
     verifies the raw body it received, not a re-serialised version.
-36. **The mock receiver keeps de-duplication state in memory**, bounded to the
+36. **Delivery is at-least-once, not exactly-once.** A delivery is claimed, sent,
+    then recorded. If the worker dies between send and record, the row stays
+    `delivering` and is picked up again when due, so a receiver may see the same
+    event twice. That is why the signature header carries a timestamp and why the
+    specification requires the receiver to ignore repeated event IDs.
+37. **The mock receiver keeps de-duplication state in memory**, bounded to the
     last 500 event IDs. It is a lab receiver, not a production endpoint; the
     specification only asks that repeated event IDs be ignored.
 

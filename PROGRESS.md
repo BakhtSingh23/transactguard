@@ -61,7 +61,7 @@ Docker:
 | Parallel refunds never exceed captured | same file |
 | Rate limiting returns 429 on PostgreSQL | same file |
 | Container-to-container webhook delivery (worker -> merchant_mock) | `make seed`, then capture a payment and `docker compose logs worker merchant_mock` |
-| merchant_mock signature rejection (tampered body, old timestamp, replay) | `curl` the mock directly with a bad `X-TG-Signature`; the container has no published port, so run it from the api container |
+| merchant_mock as a container | The receiver's logic itself is verified in-process: 8 tests in `tests/smoke/test_merchant_mock_receiver.py`, plus a manual run of the real app on a local port (valid, replay, tampered body, wrong secret, old timestamp, missing header, configured failures) |
 | MOCK_FAIL_FIRST_N retry demonstration | set `MOCK_FAIL_FIRST_N=2`, restart merchant_mock, capture a payment, watch `webhook-deliveries` |
 | 85% coverage target under PostgreSQL | `make test` then `pytest --cov=app` inside the container |
 
