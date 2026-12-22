@@ -4,7 +4,7 @@ A simulated payment gateway, plus a scanner that attacks it and reports what it 
 
 Built to the TransactGuard build specification (Dec 22, 2026).
 
-**Status: phases 1-6 are built** (foundation, identity, payments, protection, scanner, ZAP and reports). Phases 7-8 (dashboard, finish) are next. See `PROGRESS.md` for exactly what runs and what does not yet.
+**Status: phases 1-7 are built** (foundation, identity, payments, protection, scanner, ZAP and reports, dashboard). Phase 8 (finish) is next. See `PROGRESS.md` for exactly what runs and what does not yet.
 
 ---
 
@@ -29,6 +29,7 @@ Built to the TransactGuard build specification (Dec 22, 2026).
 | 12 custom scanner checks, runner, worker, findings API | Done and tested end to end: 12 of 12 detected, 0 on a clean lab. |
 | ZAP Automation Framework plan and client | Written and tested against stubs. **No real ZAP has run** (no Docker here). |
 | JSON and HTML report export | Done and tested, including escaping of untrusted scan output. |
+| React dashboard: 10 screens with loading, empty, error and denied states | Built. TypeScript clean, production build works, 14 unit tests pass. **No Playwright run** (no browsers here). |
 | Dashboard | Not built yet (phase 7). |
 
 ---
@@ -56,6 +57,7 @@ make up        # starts db, api, worker and waits for health
 make seed      # demo merchants, users and payments
 ```
 
+- Dashboard: http://127.0.0.1:5173
 - API: http://127.0.0.1:8000/health
 - OpenAPI docs: http://127.0.0.1:8000/docs
 
@@ -159,16 +161,20 @@ Every other number is rejected with 422. No full card number or CVV is ever stor
 ```bash
 make test        # the specified suite: PostgreSQL, run inside Compose
 make test-smoke  # no database server needed: unit tests + API smoke suite
+make test-ui     # frontend unit tests (vitest)
+make e2e         # the one Playwright demo run (needs make up && make seed)
 ```
 
 - `backend/tests/unit` — pure logic: config, crypto, JWT, permissions, state machine, idempotency hashing, audit chain, rate-limit maths, redaction, test cards.
 - `backend/tests/smoke` — the real app over SQLite: registration, lockout, refresh reuse, permissions, cross-merchant 404s, the full payment lifecycle, idempotency, encryption at rest, audit verification.
 - `backend/tests/smoke/test_webhook_delivery.py` — endpoint CRUD, secret shown once, outbox rows written with the payment, real HMAC verification against a stub receiver, the retry ladder, SSRF refusal at send time, retry endpoint.
+- `frontend/src/**/*.test.tsx` — vitest: money and severity formatting, status words, every state panel, query-string building.
+- `frontend/e2e/demo.spec.ts` — the Playwright run: sign in, pay, capture, scan, open a finding, change its status.
 - `backend/tests/integration` — needs PostgreSQL: 20 parallel requests with one key, parallel refunds, the audit trigger, the money CHECK constraint, rate limiting. **Skipped when no database is reachable**, and reported as skipped, never as passed.
 
 ## Known limits
 
 - No real card network, no real money, no PCI scope. Amounts are simulated.
 - `APP_MODE=lab` and the flaw switches arrive with the scanner (phase 5).
-- The frontend does not exist yet (phase 7), so Compose runs db, api, worker and merchant_mock only.
+- No Playwright browser has run against the dashboard on this machine.
 - SQLite is supported only for the local smoke harness; PostgreSQL is the only supported deployment.

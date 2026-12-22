@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 COMPOSE := docker compose
 
-.PHONY: help setup up down seed test test-smoke migrate logs scan ps
+.PHONY: help setup up down seed test test-smoke test-ui e2e migrate logs scan ps
 
 help:
 	@echo "TransactGuard"
@@ -10,6 +10,8 @@ help:
 	@echo "  make seed    Load demo merchants, users and payments"
 	@echo "  make test    Run the backend test suite against PostgreSQL"
 	@echo "  make test-smoke  Run DB-less unit tests plus the SQLite API smoke suite"
+	@echo "  make test-ui Run the frontend unit tests (vitest)"
+	@echo "  make e2e     Run the Playwright demo (needs make up && make seed)"
 	@echo "  make scan    Run a scanner job against the lab target (phase 5+)"
 	@echo "  make down    Stop everything and remove volumes"
 	@echo "  make logs    Follow api and worker logs"
@@ -37,6 +39,12 @@ test:
 
 test-smoke:
 	cd backend && python -m pytest -q tests/unit tests/smoke
+
+test-ui:
+	cd frontend && npm run test
+
+e2e:
+	cd frontend && npm run e2e
 
 scan:
 	@echo "Scanner arrives in phase 5; see PROGRESS.md."

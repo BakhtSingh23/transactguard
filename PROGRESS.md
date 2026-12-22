@@ -1,6 +1,6 @@
 # Progress
 
-Updated: 2026-12-22. Phases 1-6 are built and tested. Phase 7 is next.
+Updated: 2026-12-22. Phases 1-7 are built. Phase 8 (finish) is next.
 
 ## Where the work stands
 
@@ -12,7 +12,7 @@ Updated: 2026-12-22. Phases 1-6 are built and tested. Phase 7 is next.
 | 4. Protection | Built | Gate **partly passed**: 54 signature/outbox/retry/SSRF tests pass in the harness; end-to-end delivery between containers is unverified. |
 | 5. Scanner | Built | Gate **passed in-process**: every switch is detected (12 of 12), a clean lab reports zero, a crashing check is an error not a pass, a fixed finding is verified by a later clean scan. Container-to-container scanning is unverified. |
 | 6. ZAP and reports | Built | Gate **partly passed**: merge, client and both report formats tested; a real ZAP run needs Docker and is unverified. |
-| 7. Dashboard | Not started | React screens |
+| 7. Dashboard | Built | Gate **partly passed**: TypeScript clean, production build works, 14 vitest tests pass. The Playwright run is written and unexecuted. |
 | 8. Finish | Not started | README, demo data, coverage, dependency audit |
 
 ## What runs, verified
@@ -22,7 +22,9 @@ $ python -m pytest -q tests/unit tests/smoke
 470 passed in 61.40s
 ```
 
-- 358 unit tests and 112 API/scanner tests.
+- 358 backend unit tests and 112 backend API/scanner tests.
+- Frontend: 14 vitest tests, `tsc --noEmit` clean, `vite build` produces a split
+  bundle (react 164 kB, charts 385 kB, app 63 kB before gzip).
 - Phase 5 additions: 13 lab-flaw tests (one per switch plus a clean-lab sweep), 4 scanner end-to-end tests, 10 scan/finding route tests. `.coveragerc` sets
 `concurrency = greenlet,thread`; without it, coverage silently stops tracing at
 the first `await session.execute(...)` and under-reports by about ten points.
@@ -62,7 +64,7 @@ Docker:
 | Rate limiting returns 429 on PostgreSQL | same file |
 | The scanner over the network against lab_api as a container | `make up`, set the FLAW_* switches in .env, restart lab_api, `make scan` |
 | A real ZAP run (the plan executed by ghcr.io/zaproxy/zaproxy:stable) | `make up` with ZAP_API_KEY set, then start a scan and read `scans.summary.zap` |
-| Report download from the dashboard | phase 7 |
+| The Playwright demo run | `make up && make seed`, then `E2E_PASSWORD=<seed password> make e2e` (needs Playwright browsers) |
 | Container-to-container webhook delivery (worker -> merchant_mock) | `make seed`, then capture a payment and `docker compose logs worker merchant_mock` |
 | merchant_mock as a container | The receiver's logic itself is verified in-process: 8 tests in `tests/smoke/test_merchant_mock_receiver.py`, plus a manual run of the real app on a local port (valid, replay, tampered body, wrong secret, old timestamp, missing header, configured failures) |
 | MOCK_FAIL_FIRST_N retry demonstration | set `MOCK_FAIL_FIRST_N=2`, restart merchant_mock, capture a payment, watch `webhook-deliveries` |
@@ -99,6 +101,5 @@ $ DATABASE_URL=postgresql+asyncpg://u:p@localhost:5432/db \
 
 ## Next
 
-Phase 7: Dashboard. React + TypeScript + Vite, TanStack Query, React Router,
-Recharts, every screen in the specification with loading, empty, error and
-permission-denied states, then the Playwright run.
+Phase 8: Finish. README polish, demo data, coverage numbers, pip-audit and
+npm audit, and the final demo script.

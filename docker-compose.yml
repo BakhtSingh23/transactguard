@@ -76,6 +76,16 @@ services:
         condition: service_started
     networks: [app_net, lab_internal]
 
+  frontend:
+    build:
+      context: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5173:8080"
+    networks: [app_net]
+
   merchant_mock:
     build:
       context: ./merchant_mock
@@ -142,7 +152,6 @@ services:
     volumes:
       - zap_wrk:/zap/wrk
     networks: [lab_internal]
-    # Internal only, like the lab it attacks.
 
 volumes:
   db_data:
@@ -155,5 +164,5 @@ networks:
   lab_internal:
     driver: bridge
     # internal: true gives this network no route off the host. The lab target,
-    # its database and (from phase 6) ZAP live here; the worker joins both.
+    # its database and ZAP live here; the worker joins both networks.
     internal: true

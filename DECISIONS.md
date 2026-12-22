@@ -204,10 +204,34 @@ tie.
 55. **The report lists the findings seen by that scan** (`last_scan_id`), not every
     finding ever recorded, so a report matches the run it describes.
 
+## Dashboard
+
+56. **The access token lives in memory only**, in a ref inside the auth context.
+    Nothing is written to localStorage or sessionStorage, so a script injected
+    into the page cannot read it back later. The refresh token stays an HttpOnly
+    cookie the browser sends for us.
+57. **Every request goes through one wrapper** (`src/api/client.ts`) that adds the
+    bearer token, retries once after a refresh on a 401, and turns the API error
+    envelope into an `ApiError` with the code and request id.
+58. **Navigation and actions are hidden by permission, and the server still
+    enforces everything.** Hiding a button is convenience; the API is the boundary.
+59. **A denied route renders an explanation, not a blank page.** Each screen also
+    has loading, empty and error states through one `StatePanel`.
+60. **Scan output is only ever rendered as text.** No `dangerouslySetInnerHTML`
+    anywhere in the app; evidence blocks are `<pre>` with React-escaped strings.
+61. **The scan list polls every 3 seconds only while a scan is queued or running**,
+    then stops. No permanent polling.
+62. **Severity is always text plus colour**, never colour alone.
+63. **The frontend is served by nginx with a single-origin proxy to the API**, so
+    the browser never needs CORS in the container setup, and the app shell gets
+    its own security headers.
+64. **Charts are split into their own bundle** (Recharts is 385 kB), so the shell
+    loads without them.
+
 ## Known limits
 
 - No real card network, no real money, no PCI scope.
-- The dashboard and the Playwright run are not built yet (phase 7).
+- No Playwright browser has run against the dashboard on this machine.
 - No real ZAP has executed against the lab target on this machine.
 - Compose, migrations against a live database, container-to-container webhook
   delivery and every concurrency test are written but unexecuted on this machine.

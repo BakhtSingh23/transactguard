@@ -180,6 +180,27 @@ async def cancel_scan(
     return ScanResponse.model_validate(scan)
 
 
+@router.get("/scans/{scan_id}/findings", response_model=list[FindingResponse])
+async def scan_findings(
+    scan_id: uuid.UUID,
+    _actor: User = Depends(require_permission("findings:read")),
+    session: AsyncSession = Depends(get_session),
+) -> list[FindingResponse]:
+    """The findings this scan actually detected, for scan comparison."""
+    scan = await session.get(Scan, scan_id)
+    if scan is None:
+        raise NotFoundError("Scan not found.")
+    rows = (
+        await session.execute(
+            select(Finding)
+            .join(Evidence, Evidence.finding_id == Finding.id)
+            .where(Evidence.scan_id == scan.id)
+            .order_by(Finding.severity, Finding.check_id)
+        )
+    ).scalars().unique().all()
+    return [FindingResponse.model_validate(row) for row in rows]
+
+
 @router.get("/scans/{scan_id}/report", summary="Export a scan report")
 async def scan_report(
     scan_id: uuid.UUID,

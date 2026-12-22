@@ -13,6 +13,9 @@ htmlcov/
 node_modules/
 dist/
 build/
+playwright-report/
+test-results/
+.vite/
 .DS_Store
 *.log
 # Local databases and dumps must never be committed.
