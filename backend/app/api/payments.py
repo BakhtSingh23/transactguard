@@ -185,6 +185,7 @@ async def _state_change(
     idempotency_key: str | None,
     body: dict[str, Any],
     action,
+    success_status: int = status.HTTP_200_OK,
 ) -> Any:
     merchant_id = require_merchant_actor(actor)
     await enforce(merchant_write_key(merchant_id), limits()["payment_write"])
@@ -198,7 +199,7 @@ async def _state_change(
             payload["refund"] = RefundResponse.model_validate(
                 result[1], from_attributes=True
             ).model_dump(mode="json")
-        return status.HTTP_200_OK, payload
+        return success_status, payload
 
     return await run_idempotent(
         request=request,
@@ -280,4 +281,5 @@ async def refund_payment(
             reason=payload.reason if payload else None,
             meta=meta,
         ),
+        success_status=status.HTTP_201_CREATED,
     )

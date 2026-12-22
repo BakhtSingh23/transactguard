@@ -1,0 +1,118 @@
+# Decisions
+
+Every place the specification left a choice open, and what was chosen. The rule
+applied throughout: take the more secure option, and the simpler one when they
+tie.
+
+## Identity and sessions
+
+1. **Client-sent `role` or `merchant_id` on registration is rejected, not ignored.**
+   Every request schema sets `extra="forbid"`, so a mass-assignment attempt gets a
+   422 naming the unknown field. Rejecting is louder and safer than silently
+   dropping the field.
+2. **A locked account returns the same 401 as a wrong password.** The message and
+   code are identical (`invalid_credentials`), because the specification says login
+   errors never reveal whether an email exists. The real reason (`locked`,
+   `inactive`, `unknown_email`, `bad_password`) is written to the audit log instead.
+   Trade-off: a locked user is not told they are locked. The lock expires in 15
+   minutes either way.
+3. **An unknown email still costs a real argon2 verification.** A dummy hash is
+   computed once at first use, so timing does not distinguish an unknown email from
+   a wrong password.
+4. **The role used for authorisation comes from the database, not the token.** A
+   demoted user loses access immediately instead of when their 15-minute token
+   expires.
+5. **The refresh cookie is scoped to `path=/api/v1/auth`.** It is only ever needed
+   on `/auth/refresh` and `/auth/logout`, so it is not attached to every API call.
+6. **Reuse of a rotated refresh token revokes the entire family and is audited**
+   (`auth.refresh_reuse_detected`), per the specification.
+7. **A merchant must keep at least one active owner.** Demoting or deactivating the
+   last active `merchant_owner` is a 422, and an owner cannot deactivate themselves.
+   Without this, a merchant can lock itself out of its own account permanently.
+
+## Payments
+
+8. **A full refund from `captured` goes straight to `refunded`.** The specification
+   writes the progression as `captured → partially_refunded → refunded`; taken
+   literally, a full refund would need two events. One call, one event, is simpler
+   and the money is identical. `partially_refunded → partially_refunded` is allowed
+   so further partial refunds work. Every other pair is a 409.
+9. **The money invariant is a database CHECK constraint**, not only service code:
+   `refunded_amount <= captured_amount <= amount`, plus `amount > 0`. The database
+   is the last line of defence if a future code path forgets.
+10. **`SELECT ... FOR UPDATE` on every capture, void and refund**, with a `version`
+    column incremented on each change. Two concurrent refunds therefore serialise
+    and the second sees the updated `refunded_amount`.
+11. **CVV is accepted, validated (3-4 digits) and discarded.** It is never stored,
+    never logged, never echoed. The schema field exists so a realistic client shape
+    works.
+12. **A payment method stores only brand, last4, expiry and an encrypted holder
+    name.** The authorisation outcome is derived from brand + last4 on that record.
+    A PAN is never reconstructed, not even in memory.
+13. **Amounts are capped at 100,000,000 minor units** (1,000,000.00). A simulation
+    has no reason to accept arbitrary numbers, and the cap bounds every downstream
+    report.
+14. **A payment method belongs to one merchant**; another merchant's method ID on
+    `POST /payments` is a 404, not a 403, so IDs cannot be probed.
+
+## Idempotency
+
+15. **The in-progress row is committed in its own transaction, before the work.**
+    That is what makes a concurrent duplicate see `in_progress` and get a 409 rather
+    than racing. The finished response is then written in the same transaction as
+    the payment change, as specified.
+16. **A failed write deletes its idempotency key.** If the work raises, the
+    transaction rolls back, nothing changed, and the client may retry the same key.
+    The alternative (storing the error) makes a legitimate retry after a fix
+    impossible without a new key.
+17. **Keys expire after 24 hours and an expired row is deleted on sight**, so a key
+    can be reused a day later without a background job.
+
+## Audit
+
+18. **`seq` is assigned by the application under `pg_advisory_xact_lock`, not by a
+    sequence.** The hash covers `seq`, so it must exist before the single INSERT.
+    Using a database sequence would force an UPDATE after the insert, which the
+    append-only trigger forbids.
+19. **`audit_logs.actor_id` has no foreign key.** Audit history must survive any
+    future change to the users table; a dangling UUID is more honest than a deleted
+    audit trail.
+20. **`/audit-logs/verify` recomputes every hash in `seq` order** and reports the
+    first broken entry with a reason (`sequence_gap`, `prev_hash_mismatch`,
+    `hash_mismatch`). Timestamps are normalised to UTC before hashing so a naive
+    timestamp read back from the database still verifies.
+
+## Configuration and transport
+
+21. **Secrets are validated at startup, including a repeated-character check and a
+    placeholder-substring check.** `changemechangeme...` repeated to 40 characters
+    is rejected, not accepted for its length.
+22. **`COOKIE_SECURE=false` is refused when `APP_MODE=production`.**
+23. **Health checks answer at both `/health` and `/api/v1/health`** so container
+    probes and API clients both work.
+24. **Uvicorn loads the app as a factory** (`app.main:create_app --factory`).
+    Building it at import time would turn a configuration error into a `SystemExit`
+    during any unrelated import (tests, Alembic).
+25. **The access log records method, path, status, duration and request ID only.**
+    No bodies, no headers, and a redaction filter scrubs passwords, tokens and card
+    numbers from anything that does get logged.
+26. **`X-Forwarded-For` is not trusted.** The client IP is the peer address, which is
+    correct behind the single Compose network and avoids a spoofable rate-limit key.
+
+## Environment
+
+27. **SQLite is supported for the smoke harness only.** The application warns on
+    startup when it sees a SQLite URL. This exists because the build machine has no
+    PostgreSQL; it is not a supported deployment and it does not replace the
+    specified PostgreSQL test suite.
+28. **The in-memory rate limiter is selected by database dialect.** Production code
+    paths use the atomic PostgreSQL upsert; the in-memory store exists so the smoke
+    harness can exercise the same limiter contract.
+
+## Known limits
+
+- No real card network, no real money, no PCI scope.
+- Webhooks, the lab target, the scanner, ZAP, the dashboard and the Playwright run
+  are not built yet (phases 4-7).
+- Compose, migrations against a live database, and every concurrency test are
+  written but unexecuted on this machine.

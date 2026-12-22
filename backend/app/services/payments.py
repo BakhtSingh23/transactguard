@@ -205,7 +205,7 @@ async def authorize_payment(
     else:
         target = sm.FAILED
         payment.failure_code = outcome
-    sm.ensure_transition(payment.status, target)
+    sm.ensure_transition(payment.status, target, "authorize")
     previous = payment.status
     payment.status = target
     payment.version += 1

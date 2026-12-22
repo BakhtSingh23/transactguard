@@ -1,0 +1,14 @@
+[run]
+# SQLAlchemy's async layer hops through greenlets; without this coverage stops
+# tracing at the first `await session.execute(...)` and reports false gaps.
+concurrency = greenlet,thread
+branch = True
+source = app
+omit =
+    app/worker.py
+
+[report]
+exclude_lines =
+    pragma: no cover
+    if TYPE_CHECKING:
+    raise NotImplementedError
