@@ -94,6 +94,21 @@ class Settings(BaseSettings):
 
     ZAP_API_KEY: str = ""
 
+    # Lab-only flaw switches. Off by default; the app refuses to start when any
+    # is on unless APP_MODE=lab.
+    FLAW_BOLA: bool = False
+    FLAW_JWT: bool = False
+    FLAW_MASS_ASSIGN: bool = False
+    FLAW_DATA_EXPOSURE: bool = False
+    FLAW_NO_RATE_LIMIT: bool = False
+    FLAW_BFLA: bool = False
+    FLAW_NO_IDEMPOTENCY: bool = False
+    FLAW_SSRF: bool = False
+    FLAW_SQLI: bool = False
+    FLAW_MISCONFIG: bool = False
+    FLAW_DEBUG_ROUTE: bool = False
+    FLAW_WEBHOOK_UNSIGNED: bool = False
+
     COOKIE_SECURE: bool | None = None
     COOKIE_DOMAIN: str | None = None
     REFRESH_COOKIE_NAME: str = "tg_refresh"

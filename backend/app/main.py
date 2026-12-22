@@ -14,6 +14,7 @@ from app.api.router import api_router
 from app.core.config import ConfigError, Settings, get_settings
 from app.core.db import get_database
 from app.core.errors import install_error_handlers
+from app.core.flaws import FlawSet
 from app.core.middleware import BodySizeLimitMiddleware, RequestContextMiddleware
 from app.core.redaction import install_redaction
 
@@ -26,6 +27,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     except ConfigError as exc:
         # Stop at startup with a clear message instead of failing on first use.
         raise SystemExit(str(exc)) from exc
+
+    flaws = FlawSet.from_settings(settings)
+    if flaws.any_enabled() and settings.APP_MODE != "lab":
+        raise SystemExit(
+            "TransactGuard refuses to start: lab flaw switch(es) "
+            f"{', '.join(flaws.enabled_switches)} are on but APP_MODE is "
+            f"{settings.APP_MODE!r}. Deliberate vulnerabilities are allowed only "
+            "with APP_MODE=lab."
+        )
 
     install_redaction(settings.LOG_LEVEL)
     if settings.database_is_sqlite:
@@ -56,6 +66,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if settings.APP_MODE != "production" else None,
     )
     app.state.settings = settings
+    app.state.flaws = flaws
 
     app.add_middleware(
         CORSMiddleware,
