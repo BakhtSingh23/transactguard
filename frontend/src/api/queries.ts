@@ -25,11 +25,14 @@ export function usePayments(params: {
   max_amount?: number;
   created_from?: string;
   created_to?: string;
+  enabled?: boolean;
 }) {
+  const { enabled = true, ...filters } = params;
   return useQuery({
-    queryKey: ["payments", params],
+    queryKey: ["payments", filters],
     queryFn: () =>
-      apiFetch<ListResponse<Payment>>(`/api/v1/payments${queryString({ ...params, cursor: params.cursor ?? undefined })}`),
+      apiFetch<ListResponse<Payment>>(`/api/v1/payments${queryString({ ...filters, cursor: filters.cursor ?? undefined })}`),
+    enabled,
   });
 }
 
@@ -117,13 +120,15 @@ export function useDeliveries(params: { status?: string; endpoint_id?: string } 
   });
 }
 
-export function useScans(params: { status?: string; cursor?: string | null } = {}) {
+export function useScans(params: { status?: string; cursor?: string | null; enabled?: boolean } = {}) {
+  const { enabled = true, ...filters } = params;
   return useQuery({
-    queryKey: ["scans", params],
+    queryKey: ["scans", filters],
     queryFn: () =>
       apiFetch<ListResponse<Scan>>(
-        `/api/v1/scans${queryString({ status: params.status, cursor: params.cursor ?? undefined })}`,
+        `/api/v1/scans${queryString({ status: filters.status, cursor: filters.cursor ?? undefined })}`,
       ),
+    enabled,
     // Poll while a scan is running; stop as soon as nothing is queued or running.
     refetchInterval: (query) => {
       const data = query.state.data as ListResponse<Scan> | undefined;
@@ -164,13 +169,16 @@ export function useFindings(params: {
   owasp_category?: string;
   cursor?: string | null;
   limit?: number;
+  enabled?: boolean;
 } = {}) {
+  const { enabled = true, ...filters } = params;
   return useQuery({
-    queryKey: ["findings", params],
+    queryKey: ["findings", filters],
     queryFn: () =>
       apiFetch<ListResponse<Finding>>(
-        `/api/v1/findings${queryString({ ...params, cursor: params.cursor ?? undefined })}`,
+        `/api/v1/findings${queryString({ ...filters, cursor: filters.cursor ?? undefined })}`,
       ),
+    enabled,
   });
 }
 

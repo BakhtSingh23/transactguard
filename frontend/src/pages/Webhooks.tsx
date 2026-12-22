@@ -97,7 +97,7 @@ export function WebhooksPage() {
                           {endpoint.active ? "active" : "disabled"}
                         </span>
                       </td>
-                      <td className="muted small">{when(endpoint.created_at)}</td>
+                      <td className="muted small nowrap">{when(endpoint.created_at)}</td>
                       <td className="right">
                         {manage && endpoint.active ? (
                           <button type="button" className="btn btn-sm btn-danger" onClick={() => void destroy(endpoint.id)}>

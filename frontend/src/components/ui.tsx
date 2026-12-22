@@ -41,8 +41,14 @@ const FINDING_TONES: Record<FindingStatus, string> = {
 };
 
 export function FindingStatusBadge({ status }: { status: FindingStatus }) {
+  // A workflow state, so it reads as a white pill with a state dot rather than
+  // borrowing a severity colour.
   const tone = FINDING_TONES[status] ?? "neutral";
-  return <span className={`badge badge-${tone}`}>{status.replace(/_/g, " ")}</span>;
+  return (
+    <span className={`badge badge-status status-${status}`} data-tone={tone}>
+      {status.replace(/_/g, " ")}
+    </span>
+  );
 }
 
 export function Money({ amount, currency }: { amount: number; currency: string }) {
