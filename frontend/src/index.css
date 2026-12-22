@@ -202,7 +202,7 @@ tbody tr:hover { background: var(--surface-2); }
 /* ---------- states ---------- */
 .state {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 8px; padding: 44px 20px; text-align: center; color: var(--muted);
+  gap: 8px; padding: 56px 20px; text-align: center; color: var(--muted);
   border: 1px dashed var(--border-strong); border-radius: var(--radius); background: var(--surface);
 }
 .state .state-title { color: var(--text); font-weight: 600; font-size: 14px; }
@@ -210,13 +210,37 @@ tbody tr:hover { background: var(--surface-2); }
 .state-error { border-color: #f3c0bc; background: #fffbfa; }
 .state-error .state-title { color: var(--critical); }
 .state-denied { border-color: #fedf89; background: #fffcf5; }
-.state-denied .state-title { color: var(--medium); }
+.state-denied .state-title { color: var(--medium); font-size: 15px; }
+.state-denied::before {
+  content: "!"; display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 50%; background: #fef0c7; color: #b54708; font-weight: 700; font-size: 17px;
+  margin-bottom: 4px;
+}
 
 .skeleton { background: linear-gradient(90deg, #eef0f3 25%, #f6f7f9 37%, #eef0f3 63%); background-size: 400% 100%; animation: shimmer 1.3s ease infinite; border-radius: 6px; height: 12px; }
 @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
 
 /* ---------- auth ---------- */
-.auth-shell { min-height: 100%; display: grid; place-items: center; background: radial-gradient(1200px 600px at 50% -10%, #e7ecfb 0%, var(--bg) 60%); padding: 32px 16px; }
+.auth-shell { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--bg); }
+.auth-brand {
+  display: flex; flex-direction: column; gap: 28px; justify-content: space-between;
+  padding: 44px 48px; color: #e7ecfb;
+  background: radial-gradient(900px 500px at 10% 0%, #24345c 0%, #131a2b 55%, #0f1523 100%);
+}
+.auth-brand-top { display: flex; align-items: center; gap: 12px; }
+.auth-brand-name { font-weight: 600; font-size: 15px; color: #fff; }
+.auth-brand-sub { font-size: 12px; color: #93a1bf; }
+.auth-pitch h2 { font-size: 26px; line-height: 1.25; margin: 0 0 14px; color: #fff; font-weight: 600; letter-spacing: -0.01em; }
+.auth-pitch p { margin: 0 0 18px; color: #b9c4dc; font-size: 13.5px; line-height: 1.6; max-width: 42ch; }
+.auth-pitch ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.auth-pitch li { position: relative; padding-left: 18px; font-size: 13px; color: #d7dEEE; }
+.auth-pitch li::before { content: "✓"; position: absolute; left: 0; color: #7ee2b8; font-size: 12px; }
+.auth-brand-foot { font-size: 12px; color: #7d8aa8; }
+.auth-panel { display: grid; place-items: center; padding: 32px 16px; }
+@media (max-width: 900px) {
+  .auth-shell { grid-template-columns: 1fr; }
+  .auth-brand { display: none; }
+}
 .auth-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 28px; }
 .auth-card h1 { font-size: 20px; margin-bottom: 4px; }
 .auth-card .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
@@ -277,3 +301,10 @@ tbody tr:hover { background: var(--surface-2); }
   background: transparent; cursor: pointer; font: inherit; text-align: left; color: var(--ink);
 }
 .demo-account:hover { background: #eef2f9; border-color: var(--line); }
+
+/* Motion: short, purposeful, and off when the user asks for less. */
+a, button, .nav-link, .btn, .card, .stat, tr { transition: background-color .14s ease, border-color .14s ease, color .14s ease, box-shadow .14s ease; }
+.nav-link:hover { background: #1b2440; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

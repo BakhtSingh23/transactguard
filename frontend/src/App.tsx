@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
 import { useAuth } from "./auth/AuthContext";
 import { Layout } from "./components/Layout";
@@ -34,7 +34,18 @@ function RequireAuth({ children }: { children: ReactNode }) {
 
 function Guarded({ permission, children }: { permission: string; children: ReactNode }) {
   const { can } = useAuth();
-  if (!can(permission)) return <StatePanel kind="denied" />;
+  if (!can(permission)) {
+    return (
+      <StatePanel
+        kind="denied"
+        action={
+          <Link to="/" className="btn btn-sm mt-8">
+            Back to overview
+          </Link>
+        }
+      />
+    );
+  }
   return <>{children}</>;
 }
 

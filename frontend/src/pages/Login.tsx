@@ -33,6 +33,33 @@ export function LoginPage() {
 
   return (
     <div className="auth-shell">
+      <aside className="auth-brand">
+        <div className="auth-brand-top">
+          <span className="brand-mark" aria-hidden="true">
+            TG
+          </span>
+          <div>
+            <div className="auth-brand-name">TransactGuard</div>
+            <div className="auth-brand-sub">Payments &amp; API security</div>
+          </div>
+        </div>
+        <div className="auth-pitch">
+          <h2>A payment gateway that gets attacked on purpose.</h2>
+          <p>
+            Twelve deliberate API flaws live in a sealed copy of the gateway. The scanner finds
+            them, proves each one with the captured request and response, and tracks it until a
+            later scan verifies the fix.
+          </p>
+          <ul>
+            <li>Evidence per finding, not just a severity label</li>
+            <li>Scan comparison: new, fixed, still open</li>
+            <li>Hash-chained audit log you can verify</li>
+          </ul>
+        </div>
+        <div className="auth-brand-foot">Simulated payments. No real money, no card networks.</div>
+      </aside>
+
+      <div className="auth-panel">
       <form className="auth-card" onSubmit={submit} noValidate>
         <h1>Sign in to TransactGuard</h1>
         <div className="sub">Simulated payments, real API security testing.</div>
@@ -92,6 +119,7 @@ export function LoginPage() {
           New merchant? <Link to="/register">Create an account</Link>
         </div>
       </form>
+      </div>
     </div>
   );
 }
