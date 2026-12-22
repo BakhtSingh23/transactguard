@@ -178,11 +178,11 @@ Everything below was executed in the build environment (Linux, Python 3.10, Node
 
 | Evidence | Result |
 | --- | --- |
-| `pytest -q tests/unit tests/smoke` | **472 passed in 73.78s** |
+| `pytest -q tests/unit tests/smoke` | **472 passed** (63.99 s; 75.48 s with coverage on) |
 | Coverage (`--cov=app`, `.coveragerc` with `concurrency = greenlet,thread`) | **85% statements** (3990 statements, 460 missed), **79% branches** (782 branches, 160 missed) |
 | `npx tsc --noEmit` | clean |
 | `npx vitest run` | **14 passed** |
-| `npm run build` | app 63.87 kB (15.38 kB gzip), react 163.98 kB (53.47), charts 385.50 kB (106.12), query 39.47 kB, css 10.26 kB |
+| `npm run build` | app 63.92 kB (15.41 kB gzip), react 180.70 kB (59.34), charts 385.50 kB (106.12), query 39.47 kB, css 10.97 kB |
 | `alembic upgrade head --sql` against a PostgreSQL URL | 4 revisions, 17 `CREATE TABLE` statements, no errors |
 | Scanner against the lab with all flaws on | **12 findings** (4 critical, 5 high, 2 medium, 1 low), 43 requests, 6.0 s |
 | Scanner against the same lab with every flaw off | **0 findings**, 56 requests |
@@ -208,7 +208,8 @@ Everything below was executed in the build environment (Linux, Python 3.10, Node
 - **Not a real payment gateway.** No card networks, no PCI scope, no settlement. Test PANs only; nothing resembling real card data is stored.
 - **The lab is deliberately vulnerable and must never be deployed outside a local Compose network.** It refuses to start with a flaw on outside `APP_MODE=lab`, and `lab_internal` has no route out, but that is defence in depth, not permission to expose it.
 - **ZAP needs the container.** Without `ZAP_API_KEY` the scanner runs its twelve checks and records `not_configured`.
-- **Dependency advisories are open.** `pip-audit` reports advisories against `starlette 0.41.3` (pinned by FastAPI 0.115.6), `cryptography 44.0.0` and `pyjwt 2.10.1`; `npm audit --omit=dev` reports 3 high advisories in the `react-router` 6 line. The fixes require a FastAPI/Starlette minor jump and a react-router v7 migration. Neither is done, and neither is hidden.
+- **Dependencies were audited and upgraded.** `pip-audit` on `backend/requirements.txt` now reports **0 advisories** across 38 packages, after moving FastAPI 0.115.6 → 0.162.5, Starlette 0.41.3 → 1.7.0, PyJWT 2.10.1 → 2.15.1 and cryptography 44.0.0 → 51.0.1. `npm audit --omit=dev` reports **0 vulnerabilities** after react-router-dom 6.30.1 → 7.18.8. Ten advisories remain in **dev-only** tooling (vitest, playwright, esbuild, parse5); clearing them needs `npm audit fix --force`, which changes the test runner, so it is left as a deliberate open item rather than a silent break. Before the upgrade, `pip-audit` reported 3 packages with advisories and `npm audit --omit=dev` reported 3 high.
+- **A react-router v7 upgrade changes nothing visible** but is a major version: the type check, the 14 vitest tests and the eleven-screen Playwright pass were re-run after it.
 - **Two concurrency gates need PostgreSQL** and are skipped in the SQLite harness.
 - **Not built:** multi-region anything, email delivery, real 3-D Secure, a mobile app.
 
