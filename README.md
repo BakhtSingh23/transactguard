@@ -6,6 +6,8 @@ No real money, no card networks, no real card data. The gateway is deliberately 
 
 Built to the TransactGuard build specification (Dec 22, 2026).
 
+**Live recorded demo:** https://bakhtsingh23.github.io/transactguard/ — the real dashboard answering from responses captured during an actual scan of the flawed lab. It is a static showcase, so a banner says so on every screen and writes are refused. The application itself is unchanged: the demo build is a separate Vite target (`VITE_DEMO_MODE=1`), never the default.
+
 ---
 
 ## What is here, in one screen
