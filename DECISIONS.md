@@ -181,9 +181,33 @@ tie.
 48. **Severity is stored per finding with a CVSS 3.1 vector**; ZAP's High/Medium/
     Low/Informational map onto the same five levels.
 
+## ZAP and reports
+
+49. **The plan is a file in the repository** (`zap/automation-plan.yaml`) and the
+    scanner substitutes the lab token into a rendered copy in memory. The token is
+    never written to the mounted directory.
+50. **ZAP runs only when ZAP_API_KEY is set.** Without it the scan records
+    `zap: not_configured` in its summary instead of pretending a ZAP pass happened.
+51. **A ZAP failure is a scan error, not a clean result.** It is listed in
+    `summary.errors` next to the custom checks' errors, and the custom findings are
+    still stored.
+52. **ZAP's web Top 10 tags are mapped onto the API Top 10 with a documented
+    keyword table** (name, description, CWE, tags). The mapping is a heuristic, and
+    it says so in the code: a ZAP alert always keeps its plugin id in `check_id`
+    (`zap.<pluginId>`) so the original alert can be found.
+53. **ZAP alerts are normalised into the same `CheckOutcome` shape as the custom
+    checks**, so one fingerprint function, one severity scale and one report path
+    cover both engines. Custom findings win a fingerprint collision.
+54. **The HTML report is generated server-side and escapes every dynamic value.**
+    The dashboard rule about never rendering scan output as HTML applies to the
+    report too.
+55. **The report lists the findings seen by that scan** (`last_scan_id`), not every
+    finding ever recorded, so a report matches the run it describes.
+
 ## Known limits
 
 - No real card network, no real money, no PCI scope.
-- ZAP, the dashboard and the Playwright run are not built yet (phases 6-7).
+- The dashboard and the Playwright run are not built yet (phase 7).
+- No real ZAP has executed against the lab target on this machine.
 - Compose, migrations against a live database, container-to-container webhook
   delivery and every concurrency test are written but unexecuted on this machine.

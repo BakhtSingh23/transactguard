@@ -8,6 +8,7 @@ with none switched on it must find nothing and still complete every check.
 from __future__ import annotations
 
 import uuid
+from pathlib import Path
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -23,6 +24,8 @@ from app.models.scan import Evidence, Finding, FindingHistory, Scan
 from app.scanner.checks import all_checks
 from app.scanner.runner import execute_scan
 from app.services.audit import AuditSink, set_audit_sink
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 ALL_FLAWS = {
     "FLAW_BOLA": True,
@@ -250,3 +253,98 @@ async def test_a_crashing_check_is_recorded_as_an_error_not_a_pass(rig, monkeypa
     async with get_database().session_factory() as session:
         scan = await session.get(Scan, scan_id)
     assert scan.summary["checks_errored"] == 1
+
+
+class _StubZap:
+    """A ZAP client that answers without a ZAP."""
+
+    alerts_payload: list = []
+    should_fail = False
+
+    def __init__(self, base_url: str, api_key: str) -> None:
+        self.base_url = base_url
+
+    async def run_plan(self, plan: str) -> str:
+        if self.should_fail:
+            from app.scanner.zap_client import ZapError
+
+            raise ZapError("ZAP unreachable: ConnectError")
+        assert "Bearer " in plan
+        return "plan-1"
+
+    async def wait_for_plan(self, plan_id: str) -> dict:
+        return {"finished": "true"}
+
+    async def alerts(self):
+        return list(self.alerts_payload)
+
+
+async def test_zap_alerts_are_merged_into_the_scan(rig, monkeypatch):
+    from app.scanner.zap_client import ZapAlert
+
+    _scanner_app, _lab_app, lab_client = await rig()
+    settings = get_settings()
+    original_key = settings.ZAP_API_KEY
+    original_plan = settings.ZAP_PLAN_PATH
+    settings.ZAP_API_KEY = "stub-key"
+    settings.ZAP_PLAN_PATH = str(REPO_ROOT / "zap" / "automation-plan.yaml")
+    _StubZap.alerts_payload = [
+        ZapAlert(
+            plugin_id="10038",
+            name="Content Security Policy (CSP) Header Not Set",
+            risk="Medium",
+            confidence="High",
+            url="http://lab_api:8000/api/v1/payments",
+            method="GET",
+            parameter="",
+            evidence="",
+            description="CSP header is missing.",
+            solution="Set a Content-Security-Policy header.",
+            reference="",
+            cwe_id="693",
+            tags={},
+        )
+    ]
+    _StubZap.should_fail = False
+    monkeypatch.setattr("app.scanner.runner.ZapClient", _StubZap)
+
+    try:
+        scan_id = await _queue_scan()
+        result = await execute_scan(get_database().session_factory, scan_id, client=lab_client)
+    finally:
+        settings.ZAP_API_KEY = original_key
+        settings.ZAP_PLAN_PATH = original_plan
+        await lab_client.aclose()
+
+    assert result is not None
+    assert result.zap_status == "ok:1"
+    assert [finding.check_id for finding in result.findings] == ["zap.10038"]
+    assert result.findings[0].owasp_category == "API8:2023"
+    async with get_database().session_factory() as session:
+        stored = (await session.execute(select(Finding))).scalars().all()
+    assert len(stored) == 1
+    assert stored[0].check_id == "zap.10038"
+
+
+async def test_zap_failure_is_recorded_and_does_not_hide_custom_findings(rig, monkeypatch):
+    _scanner_app, _lab_app, lab_client = await rig(**ALL_FLAWS)
+    settings = get_settings()
+    original_key = settings.ZAP_API_KEY
+    original_plan = settings.ZAP_PLAN_PATH
+    settings.ZAP_API_KEY = "stub-key"
+    settings.ZAP_PLAN_PATH = str(REPO_ROOT / "zap" / "automation-plan.yaml")
+    _StubZap.should_fail = True
+    monkeypatch.setattr("app.scanner.runner.ZapClient", _StubZap)
+
+    try:
+        scan_id = await _queue_scan()
+        result = await execute_scan(get_database().session_factory, scan_id, client=lab_client)
+    finally:
+        settings.ZAP_API_KEY = original_key
+        settings.ZAP_PLAN_PATH = original_plan
+        await lab_client.aclose()
+
+    assert result is not None
+    assert result.zap_status.startswith("error:")
+    assert [error.check_id for error in result.errors] == ["zap.automation_plan"]
+    assert len(result.findings) == 12  # the custom checks are unaffected

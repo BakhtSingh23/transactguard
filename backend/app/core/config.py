@@ -96,6 +96,8 @@ class Settings(BaseSettings):
     LAB_API_URL: str = "http://lab_api:8000"
 
     ZAP_API_KEY: str = ""
+    ZAP_URL: str = "http://zap:8090"
+    ZAP_PLAN_PATH: str = "/zap/automation-plan.yaml"
 
     # Lab-only flaw switches. Off by default; the app refuses to start when any
     # is on unless APP_MODE=lab.

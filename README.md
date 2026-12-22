@@ -4,7 +4,7 @@ A simulated payment gateway, plus a scanner that attacks it and reports what it 
 
 Built to the TransactGuard build specification (Dec 22, 2026).
 
-**Status: phases 1-5 are built** (foundation, identity, payments, protection, scanner). Phases 6-8 (ZAP and reports, dashboard, finish) are next. See `PROGRESS.md` for exactly what runs and what does not yet.
+**Status: phases 1-6 are built** (foundation, identity, payments, protection, scanner, ZAP and reports). Phases 7-8 (dashboard, finish) are next. See `PROGRESS.md` for exactly what runs and what does not yet.
 
 ---
 
@@ -27,7 +27,8 @@ Built to the TransactGuard build specification (Dec 22, 2026).
 | Rate limiting (login, register, payment writes, general) | Done. The PostgreSQL store is written; only the in-memory store has been executed here. |
 | Lab target with 12 switchable flaws, refused outside APP_MODE=lab | Done and tested (13 tests: one per switch plus a clean-lab sweep). |
 | 12 custom scanner checks, runner, worker, findings API | Done and tested end to end: 12 of 12 detected, 0 on a clean lab. |
-| ZAP and the report export | Not built yet (phase 6). |
+| ZAP Automation Framework plan and client | Written and tested against stubs. **No real ZAP has run** (no Docker here). |
+| JSON and HTML report export | Done and tested, including escaping of untrusted scan output. |
 | Dashboard | Not built yet (phase 7). |
 
 ---
@@ -138,6 +139,7 @@ docker-compose.yml  .env.example  Makefile
 - **Idempotency**: the `(merchant_id, key)` unique constraint picks the winner. Same key + same body replays the stored response; different body is 422; still in progress is 409; keys expire after 24 hours.
 - **Webhooks**: a delivery row is written in the same transaction as the payment change (outbox), then sent by the worker with `X-TG-Signature: t=<unix>,v1=<hex HMAC-SHA256(secret, t + "." + raw_body)>`. Retries at 1 min, 5 min, 30 min, 2 h and 12 h, then failed. The receiver compares in constant time, rejects timestamps older than 300 seconds and ignores repeated event IDs.
 - **Webhook URLs**: only hosts on `WEBHOOK_ALLOWED_HOSTS` are accepted, IP literals are refused outright, the hostname is re-resolved before every send, loopback and link-local (metadata) addresses are blocked, and redirects are never followed.
+- **Reports**: `GET /api/v1/scans/{id}/report?format=json|html`. The HTML report is built server-side with every scan-derived value escaped; scan output is untrusted input.
 - **Transport**: 64 KB body limit, strict CORS allowlist, security headers, no stack traces, request IDs on every response, passwords/tokens/card numbers redacted in logs.
 
 ## Test cards

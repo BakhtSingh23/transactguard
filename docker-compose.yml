@@ -57,6 +57,11 @@ services:
       <<: *backend-env
       LAB_API_URL: http://lab_api:8000
       LAB_RESET_TOKEN: ${LAB_RESET_TOKEN}
+      ZAP_URL: http://zap:8090
+      ZAP_API_KEY: ${ZAP_API_KEY}
+      ZAP_PLAN_PATH: /zap/automation-plan.yaml
+    volumes:
+      - ./zap:/zap:ro
     command: ["python", "-m", "app.worker"]
     depends_on:
       db:
@@ -66,6 +71,8 @@ services:
       merchant_mock:
         condition: service_started
       lab_api:
+        condition: service_started
+      zap:
         condition: service_started
     networks: [app_net, lab_internal]
 
@@ -125,9 +132,22 @@ services:
     networks: [lab_internal]
     # No published port: the deliberately vulnerable target is unreachable from the host.
 
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    command: >
+      zap.sh -daemon -host 0.0.0.0 -port 8090
+      -config api.key=${ZAP_API_KEY}
+      -config api.addrs.addr.name=.*
+      -config api.addrs.addr.regex=true
+    volumes:
+      - zap_wrk:/zap/wrk
+    networks: [lab_internal]
+    # Internal only, like the lab it attacks.
+
 volumes:
   db_data:
   lab_db_data:
+  zap_wrk:
 
 networks:
   app_net:

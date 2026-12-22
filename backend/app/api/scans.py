@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import uuid
 from datetime import datetime
 
@@ -33,6 +34,7 @@ from app.schemas.scan import (
     ScanResponse,
     ScanTargetResponse,
 )
+from app.scanner.report import build_json_report, dumps, render_html_report, report_filename
 from app.scanner.targets import get_target, list_targets
 from app.services.audit import AuditService
 
@@ -176,6 +178,42 @@ async def cancel_scan(
     )
     await session.commit()
     return ScanResponse.model_validate(scan)
+
+
+@router.get("/scans/{scan_id}/report", summary="Export a scan report")
+async def scan_report(
+    scan_id: uuid.UUID,
+    format: str = Query(default="json", pattern="^(json|html)$"),
+    _actor: User = Depends(require_permission("reports:read")),
+    session: AsyncSession = Depends(get_session),
+):
+    from fastapi.responses import HTMLResponse, JSONResponse
+
+    scan = await session.get(Scan, scan_id)
+    if scan is None:
+        raise NotFoundError("Scan not found.")
+    findings = (
+        await session.execute(select(Finding).where(Finding.last_scan_id == scan.id))
+    ).scalars().all()
+    evidence_rows = (
+        await session.execute(select(Evidence).where(Evidence.scan_id == scan.id))
+    ).scalars().all()
+    evidence_by_finding: dict[str, list[Evidence]] = {}
+    for row in evidence_rows:
+        evidence_by_finding.setdefault(str(row.finding_id), []).append(row)
+
+    target = get_target(scan.target_id)
+    report = build_json_report(
+        scan=scan,
+        findings=list(findings),
+        evidence_by_finding=evidence_by_finding,
+        target_label=target.label if target else scan.target_id,
+    )
+    filename = report_filename(str(scan.id), format)
+    headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
+    if format == "html":
+        return HTMLResponse(content=render_html_report(report), headers=headers)
+    return JSONResponse(content=json.loads(dumps(report)), headers=headers)
 
 
 @router.get("/findings", response_model=FindingListResponse)

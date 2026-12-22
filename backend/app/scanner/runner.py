@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import logging
 import uuid
 from dataclasses import dataclass, field
@@ -19,7 +18,9 @@ from app.models.base import utcnow
 from app.models.scan import Evidence, Finding, FindingHistory, Scan
 from app.scanner.checks import all_checks
 from app.scanner.context import CheckOutcome, RateGovernor, ScanContext
+from app.scanner.merge import alert_to_outcome, merge_outcomes
 from app.scanner.severity import sort_findings
+from app.scanner.zap_client import ZapClient, ZapError, render_plan
 from app.scanner.targets import ScanTarget, get_target
 
 logger = logging.getLogger("transactguard.scanner")
@@ -45,6 +46,7 @@ class ScanResult:
     checks_run: list[str] = field(default_factory=list)
     requests_made: int = 0
     duration_seconds: float = 0.0
+    zap_status: str = "not_run"
 
     def summary(self) -> dict[str, Any]:
         by_severity: dict[str, int] = {}
@@ -58,19 +60,11 @@ class ScanResult:
             "errors": [{"check_id": e.check_id, "message": e.message} for e in self.errors],
             "requests": self.requests_made,
             "duration_seconds": round(self.duration_seconds, 2),
+            "zap": self.zap_status,
         }
 
 
-def fingerprint(check_id: str, method: str | None, path_template: str | None, parameter: str | None) -> str:
-    material = "|".join(
-        [
-            check_id,
-            (method or "").upper(),
-            path_template or "",
-            parameter or "",
-        ]
-    )
-    return hashlib.sha256(material.encode("utf-8")).hexdigest()
+from app.scanner.fingerprint import fingerprint  # noqa: E402  (re-exported)
 
 
 async def _reset_lab_seed(client: httpx.AsyncClient, base_url: str) -> str:
@@ -135,6 +129,26 @@ async def run_checks(
             continue
         result.checks_run.append(check.id)
         result.findings.extend(outcomes or [])
+
+    # ZAP runs after the custom checks. A ZAP problem is recorded, never hidden.
+    settings = get_settings()
+    if not settings.ZAP_API_KEY:
+        result.zap_status = "not_configured"
+    elif not context.tokens.get("merchant_a"):
+        result.zap_status = "skipped_no_token"
+    else:
+        try:
+            zap_client = ZapClient(settings.ZAP_URL, settings.ZAP_API_KEY)
+            plan = render_plan(settings.ZAP_PLAN_PATH, context.tokens["merchant_a"])
+            plan_id = await zap_client.run_plan(plan)
+            await zap_client.wait_for_plan(plan_id)
+            alerts = await zap_client.alerts()
+            result.findings.extend(alert_to_outcome(alert, target.base_url) for alert in alerts)
+            result.zap_status = f"ok:{len(alerts)}"
+        except (ZapError, OSError) as exc:
+            result.zap_status = f"error: {exc}"[:200]
+            result.errors.append(CheckError("zap.automation_plan", str(exc)[:300]))
+            logger.warning("ZAP step failed: %s", exc)
 
     # De-duplicate by fingerprint; keep the first occurrence.
     seen: set[str] = set()

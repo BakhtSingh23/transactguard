@@ -1,0 +1,64 @@
+# ZAP Automation Framework plan for the TransactGuard lab target.
+#
+# The scanner writes a copy of this file with ${AUTH_TOKEN} replaced by a real
+# lab access token, then runs it through /JSON/automation/action/runPlan/.
+# Everything here is inside the internal lab network: ZAP never reaches the host.
+env:
+  contexts:
+    - name: transactguard-lab
+      urls:
+        - http://lab_api:8000
+      includePaths:
+        - "http://lab_api:8000/.*"
+      excludePaths:
+        - "http://lab_api:8000/health"
+        - "http://lab_api:8000/ready"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  # 1. Import the OpenAPI document so ZAP knows the real routes.
+  - type: openapi
+    parameters:
+      apiFile: /zap/wrk/openapi.json
+      targetUrl: http://lab_api:8000
+      context: transactguard-lab
+
+  # 2. Attach the lab access token to every request in scope.
+  - type: replacer
+    parameters:
+      rules:
+        - description: attach the lab bearer token
+          url: "http://lab_api:8000/.*"
+          matchType: REQ_HEADER
+          matchString: Authorization
+          replacementString: "Bearer ${AUTH_TOKEN}"
+          initiators: []
+
+  # 3. Passive scan, then wait for it to drain.
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: true
+      maxAlertsPerRule: 20
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  # 4. Active scan, bounded in time so a scan cannot run forever.
+  - type: activeScan
+    parameters:
+      context: transactguard-lab
+      maxScanDurationInMins: 10
+      maxRuleDurationInMins: 2
+      policyDefinition:
+        defaultStrength: medium
+        defaultThreshold: medium
+
+  # 5. Emit the JSON report the scanner merges with its own findings.
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: zap-report.json
