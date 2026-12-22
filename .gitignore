@@ -26,3 +26,6 @@ test-results/
 *.sql
 !backend/alembic/versions/*.py
 artifacts/
+
+# Static showcase build output
+frontend/dist-demo/

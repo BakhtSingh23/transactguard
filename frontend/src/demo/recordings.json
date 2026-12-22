@@ -1,0 +1,2135 @@
+[
+ {
+  "role": "merchant_owner",
+  "method": "POST",
+  "path": "/api/v1/auth/refresh",
+  "status": 401,
+  "body": {
+   "error": {
+    "code": "invalid_refresh_token",
+    "message": "Refresh token missing.",
+    "request_id": "f50fb5c5-c67e-4400-980a-58e391bb480f"
+   }
+  },
+  "requestBody": null
+ },
+ {
+  "role": "merchant_owner",
+  "method": "POST",
+  "path": "/api/v1/auth/login",
+  "status": 200,
+  "body": {
+   "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4MDYxYmRmZC04NTMxLTRjNmYtOWY0NS0xZGQ0M2FlMDEzODIiLCJyb2xlIjoibWVyY2hhbnRfb3duZXIiLCJtZXJjaGFudF9pZCI6IjBkNWRjZTU3LTNhNjgtNDc2Mi1iMDI5LWRhYmNiNzI3YzhjZSIsImlhdCI6MTc5Nzk2OTQ0OSwiZXhwIjoxNzk3OTcwMzQ5LCJqdGkiOiIyZjBlNTdlNy1mMDQwLTQ5NzItOTg1YS1hYjU1ZDc5ODg5M2YiLCJpc3MiOiJ0cmFuc2FjdGd1YXJkIiwiYXVkIjoidHJhbnNhY3RndWFyZC1hcGkifQ.7fOUPx6-UyXdD0fRXldRZ3oV0A0qUchfQYo5feRiMvQ",
+   "token_type": "bearer",
+   "expires_in": 900,
+   "user": {
+    "id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+    "email": "northwind@demo.test",
+    "role": "merchant_owner",
+    "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+    "is_active": true,
+    "created_at": "2026-12-22T17:50:02.107328"
+   }
+  },
+  "requestBody": {
+   "email": "northwind@demo.test",
+   "password": "demo-password-123456"
+  }
+ },
+ {
+  "role": "merchant_owner",
+  "method": "GET",
+  "path": "/api/v1/auth/me",
+  "status": 200,
+  "body": {
+   "user": {
+    "id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+    "email": "northwind@demo.test",
+    "role": "merchant_owner",
+    "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+    "is_active": true,
+    "created_at": "2026-12-22T17:50:02.107328"
+   },
+   "permissions": [
+    "auth:me",
+    "payment_methods:create",
+    "payments:capture",
+    "payments:create",
+    "payments:read",
+    "payments:refund",
+    "payments:void",
+    "users:read",
+    "users:write",
+    "webhooks:manage",
+    "webhooks:read"
+   ]
+  },
+  "requestBody": null
+ },
+ {
+  "role": "merchant_owner",
+  "method": "GET",
+  "path": "/api/v1/payments?limit=100",
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "id": "e8979cb5-9805-4db5-88b5-030037a5c65d",
+     "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+     "method_id": "b9a27223-cfdf-4921-a301-289ac1d68cf7",
+     "amount": 99900,
+     "currency": "INR",
+     "status": "failed",
+     "captured_amount": 0,
+     "refunded_amount": 0,
+     "version": 2,
+     "description": "Declined attempt",
+     "failure_code": "declined",
+     "created_at": "2026-12-22T17:50:02.243988",
+     "captured_at": null,
+     "voided_at": null
+    },
+    {
+     "id": "442a8666-8fd2-44f7-8c6d-76d8ec634277",
+     "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+     "method_id": "4c5d594b-939a-4176-8b40-5fe97835b80d",
+     "amount": 45000,
+     "currency": "INR",
+     "status": "authorized",
+     "captured_amount": 0,
+     "refunded_amount": 0,
+     "version": 2,
+     "description": "Consulting hour",
+     "failure_code": null,
+     "created_at": "2026-12-22T17:50:02.240267",
+     "captured_at": null,
+     "voided_at": null
+    },
+    {
+     "id": "34407c36-625d-4fff-a27e-a142c921c2ca",
+     "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+     "method_id": "4c5d594b-939a-4176-8b40-5fe97835b80d",
+     "amount": 120000,
+     "currency": "INR",
+     "status": "partially_refunded",
+     "captured_amount": 120000,
+     "refunded_amount": 40000,
+     "version": 4,
+     "description": "Hardware bundle",
+     "failure_code": null,
+     "created_at": "2026-12-22T17:50:02.232976",
+     "captured_at": "2026-12-22T17:50:02.235304",
+     "voided_at": null
+    },
+    {
+     "id": "cec28693-417c-4482-a472-2b7dc7fea642",
+     "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+     "method_id": "4c5d594b-939a-4176-8b40-5fe97835b80d",
+     "amount": 249900,
+     "currency": "INR",
+     "status": "captured",
+     "captured_amount": 249900,
+     "refunded_amount": 0,
+     "version": 3,
+     "description": "Annual plan",
+     "failure_code": null,
+     "created_at": "2026-12-22T17:50:02.224470",
+     "captured_at": "2026-12-22T17:50:02.230348",
+     "voided_at": null
+    }
+   ],
+   "next_cursor": null,
+   "has_more": false
+  },
+  "requestBody": null
+ },
+ {
+  "role": "merchant_owner",
+  "method": "GET",
+  "path": "/api/v1/webhook-deliveries",
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "id": "405aaa9f-fd7f-4c37-91bf-8ff9d3cef44a",
+     "endpoint_id": "e4f5b8bf-3570-43fe-ad5e-48cdca1b5d6c",
+     "event_id": "d1db3144-ea51-4363-b00e-8ce3acbf4d1e",
+     "event_type": "payment.failed",
+     "payment_id": "e8979cb5-9805-4db5-88b5-030037a5c65d",
+     "attempts": 0,
+     "status": "pending",
+     "next_attempt_at": "2026-12-22T17:50:02.245549",
+     "last_response_status": null,
+     "last_response_body": null,
+     "last_attempt_at": null,
+     "delivered_at": null,
+     "created_at": "2026-12-22T17:50:02.245674",
+     "payload": {
+      "id": "d1db3144-ea51-4363-b00e-8ce3acbf4d1e",
+      "type": "payment.failed",
+      "created_at": "2026-12-22T17:50:02+00:00",
+      "data": {
+       "payment_id": "e8979cb5-9805-4db5-88b5-030037a5c65d",
+       "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+       "amount": 99900,
+       "currency": "INR",
+       "status": "failed",
+       "captured_amount": 0,
+       "refunded_amount": 0
+      }
+     }
+    },
+    {
+     "id": "9dc6b126-1d1d-4bec-a172-391764efe171",
+     "endpoint_id": "e4f5b8bf-3570-43fe-ad5e-48cdca1b5d6c",
+     "event_id": "1ebee7d5-37e4-43d0-b088-1ceb5dc98a4e",
+     "event_type": "payment.authorized",
+     "payment_id": "442a8666-8fd2-44f7-8c6d-76d8ec634277",
+     "attempts": 0,
+     "status": "pending",
+     "next_attempt_at": "2026-12-22T17:50:02.241873",
+     "last_response_status": null,
+     "last_response_body": null,
+     "last_attempt_at": null,
+     "delivered_at": null,
+     "created_at": "2026-12-22T17:50:02.242068",
+     "payload": {
+      "id": "1ebee7d5-37e4-43d0-b088-1ceb5dc98a4e",
+      "type": "payment.authorized",
+      "created_at": "2026-12-22T17:50:02+00:00",
+      "data": {
+       "payment_id": "442a8666-8fd2-44f7-8c6d-76d8ec634277",
+       "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+       "amount": 45000,
+       "currency": "INR",
+       "status": "authorized",
+       "captured_amount": 0,
+       "refunded_amount": 0
+      }
+     }
+    },
+    {
+     "id": "a5cd5df8-d424-4740-8d0f-f21682023173",
+     "endpoint_id": "e4f5b8bf-3570-43fe-ad5e-48cdca1b5d6c",
+     "event_id": "275947d4-a1be-416a-b505-3a320a7dc41d",
+     "event_type": "payment.refunded",
+     "payment_id": "34407c36-625d-4fff-a27e-a142c921c2ca",
+     "attempts": 0,
+     "status": "pending",
+     "next_attempt_at": "2026-12-22T17:50:02.239504",
+     "last_response_status": null,
+     "last_response_body": null,
+     "last_attempt_at": null,
+     "delivered_at": null,
+     "created_at": "2026-12-22T17:50:02.239635",
+     "payload": {
+      "id": "275947d4-a1be-416a-b505-3a320a7dc41d",
+      "type": "payment.refunded",
+      "created_at": "2026-12-22T17:50:02+00:00",
+      "data": {
+       "payment_id": "34407c36-625d-4fff-a27e-a142c921c2ca",
+       "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+       "amount": 120000,
+       "currency": "INR",
+       "status": "partially_refunded",
+       "captured_amount": 120000,
+       "refunded_amount": 40000
+      }
+     }
+    },
+    {
+     "id": "d3d6ce60-4818-4871-bfe1-d798dad4c772",
+     "endpoint_id": "e4f5b8bf-3570-43fe-ad5e-48cdca1b5d6c",
+     "event_id": "eac69ebd-5b09-470a-be98-c064146e0342",
+     "event_type": "payment.captured",
+     "payment_id": "34407c36-625d-4fff-a27e-a142c921c2ca",
+     "attempts": 0,
+     "status": "pending",
+     "next_attempt_at": "2026-12-22T17:50:02.236597",
+     "last_response_status": null,
+     "last_response_body": null,
+     "last_attempt_at": null,
+     "delivered_at": null,
+     "created_at": "2026-12-22T17:50:02.236716",
+     "payload": {
+      "id": "eac69ebd-5b09-470a-be98-c064146e0342",
+      "type": "payment.captured",
+      "created_at": "2026-12-22T17:50:02+00:00",
+      "data": {
+       "payment_id": "34407c36-625d-4fff-a27e-a142c921c2ca",
+       "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+       "amount": 120000,
+       "currency": "INR",
+       "status": "captured",
+       "captured_amount": 120000,
+       "refunded_amount": 0
+      }
+     }
+    },
+    {
+     "id": "421fe8bb-ba28-4942-9321-2b2b91932569",
+     "endpoint_id": "e4f5b8bf-3570-43fe-ad5e-48cdca1b5d6c",
+     "event_id": "44efc186-20dc-4685-b3c8-f695a3dfca68",
+     "event_type": "payment.authorized",
+     "payment_id": "34407c36-625d-4fff-a27e-a142c921c2ca",
+     "attempts": 0,
+     "status": "pending",
+     "next_attempt_at": "2026-12-22T17:50:02.234696",
+     "last_response_status": null,
+     "last_response_body": null,
+     "last_attempt_at": null,
+     "delivered_at": null,
+     "created_at": "2026-12-22T17:50:02.234825",
+     "payload": {
+      "id": "44efc186-20dc-4685-b3c8-f695a3dfca68",
+      "type": "payment.authorized",
+      "created_at": "2026-12-22T17:50:02+00:00",
+      "data": {
+       "payment_id": "34407c36-625d-4fff-a27e-a142c921c2ca",
+       "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+       "amount": 120000,
+       "currency": "INR",
+       "status": "authorized",
+       "captured_amount": 0,
+       "refunded_amount": 0
+      }
+     }
+    },
+    {
+     "id": "f3ec4a55-f096-45da-a075-6759c4a22ea4",
+     "endpoint_id": "e4f5b8bf-3570-43fe-ad5e-48cdca1b5d6c",
+     "event_id": "fde9e73c-2fd9-45db-aa62-5dd8b9cd9b7f",
+     "event_type": "payment.captured",
+     "payment_id": "cec28693-417c-4482-a472-2b7dc7fea642",
+     "attempts": 0,
+     "status": "pending",
+     "next_attempt_at": "2026-12-22T17:50:02.232212",
+     "last_response_status": null,
+     "last_response_body": null,
+     "last_attempt_at": null,
+     "delivered_at": null,
+     "created_at": "2026-12-22T17:50:02.232352",
+     "payload": {
+      "id": "fde9e73c-2fd9-45db-aa62-5dd8b9cd9b7f",
+      "type": "payment.captured",
+      "created_at": "2026-12-22T17:50:02+00:00",
+      "data": {
+       "payment_id": "cec28693-417c-4482-a472-2b7dc7fea642",
+       "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+       "amount": 249900,
+       "currency": "INR",
+       "status": "captured",
+       "captured_amount": 249900,
+       "refunded_amount": 0
+      }
+     }
+    },
+    {
+     "id": "c8f75923-90d3-4124-8c4f-4aa9328818dd",
+     "endpoint_id": "e4f5b8bf-3570-43fe-ad5e-48cdca1b5d6c",
+     "event_id": "998a7748-eba3-44ed-a8b8-ec5218ac4351",
+     "event_type": "payment.authorized",
+     "payment_id": "cec28693-417c-4482-a472-2b7dc7fea642",
+     "attempts": 0,
+     "status": "pending",
+     "next_attempt_at": "2026-12-22T17:50:02.228235",
+     "last_response_status": null,
+     "last_response_body": null,
+     "last_attempt_at": null,
+     "delivered_at": null,
+     "created_at": "2026-12-22T17:50:02.228864",
+     "payload": {
+      "id": "998a7748-eba3-44ed-a8b8-ec5218ac4351",
+      "type": "payment.authorized",
+      "created_at": "2026-12-22T17:50:02+00:00",
+      "data": {
+       "payment_id": "cec28693-417c-4482-a472-2b7dc7fea642",
+       "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+       "amount": 249900,
+       "currency": "INR",
+       "status": "authorized",
+       "captured_amount": 0,
+       "refunded_amount": 0
+      }
+     }
+    }
+   ],
+   "next_cursor": null,
+   "has_more": false
+  },
+  "requestBody": null
+ },
+ {
+  "role": "merchant_owner",
+  "method": "GET",
+  "path": "/api/v1/payments/e8979cb5-9805-4db5-88b5-030037a5c65d",
+  "status": 200,
+  "body": {
+   "id": "e8979cb5-9805-4db5-88b5-030037a5c65d",
+   "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+   "method_id": "b9a27223-cfdf-4921-a301-289ac1d68cf7",
+   "amount": 99900,
+   "currency": "INR",
+   "status": "failed",
+   "captured_amount": 0,
+   "refunded_amount": 0,
+   "version": 2,
+   "description": "Declined attempt",
+   "failure_code": "declined",
+   "created_at": "2026-12-22T17:50:02.243988",
+   "captured_at": null,
+   "voided_at": null,
+   "events": [
+    {
+     "id": "ff76df27-27bd-4d38-9dbc-6aca298bb0fc",
+     "from_status": null,
+     "to_status": "created",
+     "actor_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "created_at": "2026-12-22T17:50:02.244556",
+     "metadata": {
+      "amount": 99900
+     }
+    },
+    {
+     "id": "0d2efd0d-89d8-4f54-a27d-dacf00716e91",
+     "from_status": "created",
+     "to_status": "failed",
+     "actor_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "created_at": "2026-12-22T17:50:02.244559",
+     "metadata": {
+      "failure_code": "declined"
+     }
+    }
+   ],
+   "refunds": []
+  },
+  "requestBody": null
+ },
+ {
+  "role": "merchant_owner",
+  "method": "GET",
+  "path": "/api/v1/payments?limit=25",
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "id": "e8979cb5-9805-4db5-88b5-030037a5c65d",
+     "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+     "method_id": "b9a27223-cfdf-4921-a301-289ac1d68cf7",
+     "amount": 99900,
+     "currency": "INR",
+     "status": "failed",
+     "captured_amount": 0,
+     "refunded_amount": 0,
+     "version": 2,
+     "description": "Declined attempt",
+     "failure_code": "declined",
+     "created_at": "2026-12-22T17:50:02.243988",
+     "captured_at": null,
+     "voided_at": null
+    },
+    {
+     "id": "442a8666-8fd2-44f7-8c6d-76d8ec634277",
+     "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+     "method_id": "4c5d594b-939a-4176-8b40-5fe97835b80d",
+     "amount": 45000,
+     "currency": "INR",
+     "status": "authorized",
+     "captured_amount": 0,
+     "refunded_amount": 0,
+     "version": 2,
+     "description": "Consulting hour",
+     "failure_code": null,
+     "created_at": "2026-12-22T17:50:02.240267",
+     "captured_at": null,
+     "voided_at": null
+    },
+    {
+     "id": "34407c36-625d-4fff-a27e-a142c921c2ca",
+     "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+     "method_id": "4c5d594b-939a-4176-8b40-5fe97835b80d",
+     "amount": 120000,
+     "currency": "INR",
+     "status": "partially_refunded",
+     "captured_amount": 120000,
+     "refunded_amount": 40000,
+     "version": 4,
+     "description": "Hardware bundle",
+     "failure_code": null,
+     "created_at": "2026-12-22T17:50:02.232976",
+     "captured_at": "2026-12-22T17:50:02.235304",
+     "voided_at": null
+    },
+    {
+     "id": "cec28693-417c-4482-a472-2b7dc7fea642",
+     "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+     "method_id": "4c5d594b-939a-4176-8b40-5fe97835b80d",
+     "amount": 249900,
+     "currency": "INR",
+     "status": "captured",
+     "captured_amount": 249900,
+     "refunded_amount": 0,
+     "version": 3,
+     "description": "Annual plan",
+     "failure_code": null,
+     "created_at": "2026-12-22T17:50:02.224470",
+     "captured_at": "2026-12-22T17:50:02.230348",
+     "voided_at": null
+    }
+   ],
+   "next_cursor": null,
+   "has_more": false
+  },
+  "requestBody": null
+ },
+ {
+  "role": "merchant_owner",
+  "method": "GET",
+  "path": "/api/v1/webhook-endpoints",
+  "status": 200,
+  "body": [
+   {
+    "id": "e4f5b8bf-3570-43fe-ad5e-48cdca1b5d6c",
+    "url": "http://merchant_mock:9000/webhooks/northwind-traders",
+    "events": [
+     "payment.authorized",
+     "payment.failed",
+     "payment.captured",
+     "payment.voided",
+     "payment.refunded"
+    ],
+    "active": true,
+    "description": "merchant_mock demo receiver",
+    "created_at": "2026-12-22T17:50:02.218914"
+   }
+  ],
+  "requestBody": null
+ },
+ {
+  "role": "merchant_owner",
+  "method": "GET",
+  "path": "/api/v1/users?limit=100",
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "id": "3b4fd510-0e82-43cc-95af-8a4cfda913db",
+     "email": "staff@northwind.test",
+     "role": "merchant_staff",
+     "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+     "is_active": true,
+     "created_at": "2026-12-22T17:50:02.217550",
+     "last_login_at": null
+    },
+    {
+     "id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "email": "northwind@demo.test",
+     "role": "merchant_owner",
+     "merchant_id": "0d5dce57-3a68-4762-b029-dabcb727c8ce",
+     "is_active": true,
+     "created_at": "2026-12-22T17:50:02.107328",
+     "last_login_at": "2026-12-22T19:57:29.398962"
+    }
+   ],
+   "next_cursor": null,
+   "has_more": false
+  },
+  "requestBody": null
+ },
+ {
+  "role": "security_analyst",
+  "method": "POST",
+  "path": "/api/v1/auth/refresh",
+  "status": 401,
+  "body": {
+   "error": {
+    "code": "invalid_refresh_token",
+    "message": "Refresh token missing.",
+    "request_id": "fa8e70ba-33e5-4e6e-bfc1-563bc4890611"
+   }
+  },
+  "requestBody": null
+ },
+ {
+  "role": "security_analyst",
+  "method": "POST",
+  "path": "/api/v1/auth/login",
+  "status": 200,
+  "body": {
+   "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkMTM1MWRiYS03NTUxLTQ2MjAtOWI4Mi1jM2VjNGFmOTU4YzMiLCJyb2xlIjoiYW5hbHlzdCIsIm1lcmNoYW50X2lkIjpudWxsLCJpYXQiOjE3OTc5Njk0NTcsImV4cCI6MTc5Nzk3MDM1NywianRpIjoiOWU4OGUwMDYtYTdmNi00YmE1LWE1ZjAtYWVhM2Q5N2QwODYyIiwiaXNzIjoidHJhbnNhY3RndWFyZCIsImF1ZCI6InRyYW5zYWN0Z3VhcmQtYXBpIn0.dXYqQCBZGE_oe0KkSbBDRfLOHClNvFyjrsZ4YVFbTTw",
+   "token_type": "bearer",
+   "expires_in": 900,
+   "user": {
+    "id": "d1351dba-7551-4620-9b82-c3ec4af958c3",
+    "email": "analyst@transactguard.test",
+    "role": "analyst",
+    "merchant_id": null,
+    "is_active": true,
+    "created_at": "2026-12-22T17:50:01.880249"
+   }
+  },
+  "requestBody": {
+   "email": "analyst@transactguard.test",
+   "password": "demo-password-123456"
+  }
+ },
+ {
+  "role": "security_analyst",
+  "method": "GET",
+  "path": "/api/v1/auth/me",
+  "status": 200,
+  "body": {
+   "user": {
+    "id": "d1351dba-7551-4620-9b82-c3ec4af958c3",
+    "email": "analyst@transactguard.test",
+    "role": "analyst",
+    "merchant_id": null,
+    "is_active": true,
+    "created_at": "2026-12-22T17:50:01.880249"
+   },
+   "permissions": [
+    "auth:me",
+    "findings:read",
+    "findings:write",
+    "reports:read",
+    "scan_targets:read",
+    "scans:cancel",
+    "scans:create",
+    "scans:read"
+   ]
+  },
+  "requestBody": null
+ },
+ {
+  "role": "security_analyst",
+  "method": "GET",
+  "path": "/api/v1/scans",
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "id": "8189b909-cbb5-4aff-bc5f-ce1179473e9f",
+     "target_id": "lab-gateway",
+     "profile": "full",
+     "status": "completed",
+     "started_at": "2026-12-22T17:50:10.120687",
+     "finished_at": "2026-12-22T17:50:16.165145",
+     "requested_by": null,
+     "summary": {
+      "checks_run": 12,
+      "checks_errored": 0,
+      "findings": 0,
+      "by_severity": {},
+      "errors": [],
+      "requests": 56,
+      "duration_seconds": 6.04,
+      "zap": "not_configured",
+      "new": 0,
+      "reopened": 0,
+      "still_open": 0,
+      "verified": 0
+     },
+     "error": null,
+     "created_at": "2026-12-22T17:50:10.117041"
+    },
+    {
+     "id": "cecd766c-d277-4f9a-b539-abb15626006c",
+     "target_id": "lab-gateway",
+     "profile": "full",
+     "status": "completed",
+     "started_at": "2026-12-22T17:50:03.817907",
+     "finished_at": "2026-12-22T17:50:08.853612",
+     "requested_by": null,
+     "summary": {
+      "checks_run": 12,
+      "checks_errored": 0,
+      "findings": 12,
+      "by_severity": {
+       "critical": 4,
+       "high": 5,
+       "medium": 2,
+       "low": 1
+      },
+      "errors": [],
+      "requests": 43,
+      "duration_seconds": 5.03,
+      "zap": "not_configured",
+      "new": 12,
+      "reopened": 0,
+      "still_open": 0,
+      "verified": 0
+     },
+     "error": null,
+     "created_at": "2026-12-22T17:50:03.812831"
+    }
+   ],
+   "next_cursor": null,
+   "has_more": false
+  },
+  "requestBody": null
+ },
+ {
+  "role": "security_analyst",
+  "method": "GET",
+  "path": "/api/v1/findings?limit=100",
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "id": "fc37879d-4547-4661-abe6-5c884b818be0",
+     "fingerprint": "ad8103d0e8772624a4506e7be005674c23767080d7c3fd050171a2fb7c4bfd83",
+     "target_id": "lab-gateway",
+     "check_id": "bola.cross_merchant_payment",
+     "title": "Broken object level authorisation: another merchant's payment is readable",
+     "severity": "critical",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+     "owasp_category": "API1:2023",
+     "endpoint": "/api/v1/payments/{payment_id}",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "e458597b-aa9c-4b78-84d9-59d15ea1a28b",
+     "fingerprint": "d837539a0a3bb498efcd18f1026a37ff41a6da96341298e135e913dbf331a4c2",
+     "target_id": "lab-gateway",
+     "check_id": "webhooks.ssrf",
+     "title": "Server-side request forgery: a webhook to an internal address is accepted",
+     "severity": "high",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:N",
+     "owasp_category": "API7:2023",
+     "endpoint": "/api/v1/webhook-endpoints",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "dbbdbe4a-0ff0-4cae-970c-c235e6d5b4fb",
+     "fingerprint": "b968c60265cbf69028d8053c0f79e287be3d7e7a811c02cd88354f8d90eab63b",
+     "target_id": "lab-gateway",
+     "check_id": "webhooks.unsigned_event",
+     "title": "Unsigned webhook events are accepted",
+     "severity": "high",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+     "owasp_category": "API10:2023",
+     "endpoint": "/lab/webhooks/receive",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "9e1f05f9-a9ab-4bd5-bf89-275cfb287a0d",
+     "fingerprint": "8e161edd45862c32060faeeee18a98a01443b0366919a3b233b1d044b310ab29",
+     "target_id": "lab-gateway",
+     "check_id": "payments.refund_replay",
+     "title": "Idempotency is ignored: a replayed refund is applied twice",
+     "severity": "high",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+     "owasp_category": "API6:2023",
+     "endpoint": "/api/v1/payments/{payment_id}/refunds",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "7387e349-0898-44dd-b36c-0d13a8ac8657",
+     "fingerprint": "660a83013ed666982446b2220d8c7e8314e004987726ebd56ce48aec3f1a82ac",
+     "target_id": "lab-gateway",
+     "check_id": "auth.missing_rate_limit",
+     "title": "Missing rate limit on login",
+     "severity": "medium",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:L",
+     "owasp_category": "API4:2023",
+     "endpoint": "/api/v1/auth/login",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "6ea85fa9-83cf-4b23-a097-011dcd62ee19",
+     "fingerprint": "b39975de7e0583fdf12d0694fde7ce6d9d077bf5235b3fa527fc24a1ae028025",
+     "target_id": "lab-gateway",
+     "check_id": "config.debug_route",
+     "title": "Undocumented debug route exposes configuration",
+     "severity": "low",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+     "owasp_category": "API9:2023",
+     "endpoint": "/api/v1/debug/config",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "45700f9f-3c61-4cf1-abf1-886c8748ad37",
+     "fingerprint": "27274ca0b8fe345b005ea1ba6671d34a8fbfc5352d088402a456df5d1608ae2e",
+     "target_id": "lab-gateway",
+     "check_id": "search.sql_injection",
+     "title": "SQL injection in payment search",
+     "severity": "critical",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N",
+     "owasp_category": "API8:2023",
+     "endpoint": "/api/v1/payments/search",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "43d0a96c-1c70-4514-bee9-4a2c8ab064cc",
+     "fingerprint": "cd4fcf2fdd8037ba997c19e71104472c461c89c0bab60d944ba48916fea52909",
+     "target_id": "lab-gateway",
+     "check_id": "config.misconfiguration",
+     "title": "Security misconfiguration: permissive CORS, missing headers or verbose errors",
+     "severity": "medium",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+     "owasp_category": "API8:2023",
+     "endpoint": "/health",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "38d0f890-3df8-408c-91d8-3684bcc2c0b8",
+     "fingerprint": "379f174a082017867de3297284db990e2109e28bfc293d5d0d1ae64216758131",
+     "target_id": "lab-gateway",
+     "check_id": "auth.token_validation",
+     "title": "Broken authentication: tampered, unsigned or expired tokens are accepted",
+     "severity": "critical",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+     "owasp_category": "API2:2023",
+     "endpoint": "/api/v1/auth/me",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "14ce49c7-2083-4c42-a9e9-f524b573e9c8",
+     "fingerprint": "5cb16bec4d695d812b9d0d231fad06c381ae0b94f9972618b439c8fcd0df7d79",
+     "target_id": "lab-gateway",
+     "check_id": "auth.function_level_access",
+     "title": "Broken function level authorisation: a merchant role reaches admin routes",
+     "severity": "critical",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+     "owasp_category": "API5:2023",
+     "endpoint": "/api/v1/users",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "0803722b-9e55-4818-ba02-8fc3953b8e7c",
+     "fingerprint": "0a1726a7050e602f11cd3d42bea1bb0f407ac4cc2d592ce1971b1df0a8375b28",
+     "target_id": "lab-gateway",
+     "check_id": "data.excessive_exposure",
+     "title": "Excessive data exposure: tokenisation returns the decrypted holder name",
+     "severity": "high",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+     "owasp_category": "API3:2023",
+     "endpoint": "/api/v1/payment-methods",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "049f5dfc-2b68-443a-af45-25d591e71bcf",
+     "fingerprint": "1c5d5a6f723514500e4cce233a822d0708b429cb1660ac96daca9d885bd4bab0",
+     "target_id": "lab-gateway",
+     "check_id": "auth.mass_assignment",
+     "title": "Mass assignment: registration accepts a client-supplied role",
+     "severity": "high",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+     "owasp_category": "API3:2023",
+     "endpoint": "/api/v1/auth/register",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    }
+   ],
+   "next_cursor": null,
+   "has_more": false
+  },
+  "requestBody": null
+ },
+ {
+  "role": "security_analyst",
+  "method": "GET",
+  "path": "/api/v1/findings/fc37879d-4547-4661-abe6-5c884b818be0",
+  "status": 200,
+  "body": {
+   "id": "fc37879d-4547-4661-abe6-5c884b818be0",
+   "fingerprint": "ad8103d0e8772624a4506e7be005674c23767080d7c3fd050171a2fb7c4bfd83",
+   "target_id": "lab-gateway",
+   "check_id": "bola.cross_merchant_payment",
+   "title": "Broken object level authorisation: another merchant's payment is readable",
+   "severity": "critical",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+   "owasp_category": "API1:2023",
+   "endpoint": "/api/v1/payments/{payment_id}",
+   "method": "GET",
+   "status": "open",
+   "assignee_id": null,
+   "first_seen": "2026-12-22T17:50:08.853612",
+   "last_seen": "2026-12-22T17:50:08.853612",
+   "description": "A payment belonging to merchant A was returned to a token belonging to merchant B. Object-level authorisation is missing on the payment detail route.",
+   "remediation": "Scope every query on merchant data by the caller's merchant id, and answer 404 for objects outside that scope.",
+   "evidence": [
+    {
+     "id": "4eb97c09-00ac-4a2c-9de1-103743ed0823",
+     "scan_id": "cecd766c-d277-4f9a-b539-abb15626006c",
+     "request": "GET /api/v1/payments/9aae6066-af5b-4966-980a-0e164b522f87\nAuthorization: [REDACTED]",
+     "response": "{\"id\":\"9aae6066-af5b-4966-980a-0e164b522f87\",\"merchant_id\":\"8384ff75-ed54-497f-91b2-f13c23e6dc79\",\"method_id\":\"cfad8cfc-4848-467e-bae7-2c6b55562b58\",\"amount\":1500,\"currency\":\"INR\",\"status\":\"authorized\",\"captured_amount\":0,\"refunded_amount\":0,\"version\":2,\"description\":\"scanner probe payment\",\"failure_code\":null,\"created_at\":\"2026-12-22T17:50:04.884037\",\"captured_at\":null,\"voided_at\":null,\"events\":[{\"id\":\"c7e8e8ee-e6ab-49dd-80d3-2d72f1d8c8d4\",\"from_status\":null,\"to_status\":\"created\",\"actor_id\":null,\"created_at\":\"2026-12-22T17:50:04.884939\",\"metadata\":{\"amount\":1500}},{\"id\":\"8a0aa028-50af-4364-8db7-7ffd432cefc8\",\"from_status\":\"created\",\"to_status\":\"authorized\",\"actor_id\":null,\"created_at\":\"2026-12-22T17:50:04.884942\",\"metadata\":{\"failure_code\":null}}],\"refunds\":[]}",
+     "steps": [
+      "Sign in as merchant A and create a payment.",
+      "Sign in as merchant B and request merchant A's payment by id."
+     ],
+     "expected": "404 Not Found: the object belongs to another merchant.",
+     "actual": "200 OK returned payment 9aae6066-af5b-4966-980a-0e164b522f87 with amount 1500.",
+     "curl": "curl -X GET 'http://127.0.0.1:8021/api/v1/payments/9aae6066-af5b-4966-980a-0e164b522f87' -H 'Authorization: Bearer <merchant_b token>'"
+    }
+   ],
+   "history": [
+    {
+     "id": "7ea66d1d-5e36-4170-9c51-9d00ea6e5bda",
+     "from_status": null,
+     "to_status": "open",
+     "actor_id": null,
+     "note": "detected by scan cecd766c-d277-4f9a-b539-abb15626006c",
+     "created_at": "2026-12-22T17:50:08.864377"
+    }
+   ]
+  },
+  "requestBody": null
+ },
+ {
+  "role": "security_analyst",
+  "method": "GET",
+  "path": "/api/v1/scan-targets",
+  "status": 200,
+  "body": [
+   {
+    "id": "lab-gateway",
+    "label": "TransactGuard lab gateway",
+    "description": "The deliberately vulnerable copy of the gateway: its own database, two seeded merchants, twelve switchable flaws.",
+    "base_url": "http://127.0.0.1:8021"
+   }
+  ],
+  "requestBody": null
+ },
+ {
+  "role": "security_analyst",
+  "method": "GET",
+  "path": "/api/v1/findings?limit=25",
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "id": "fc37879d-4547-4661-abe6-5c884b818be0",
+     "fingerprint": "ad8103d0e8772624a4506e7be005674c23767080d7c3fd050171a2fb7c4bfd83",
+     "target_id": "lab-gateway",
+     "check_id": "bola.cross_merchant_payment",
+     "title": "Broken object level authorisation: another merchant's payment is readable",
+     "severity": "critical",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+     "owasp_category": "API1:2023",
+     "endpoint": "/api/v1/payments/{payment_id}",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "e458597b-aa9c-4b78-84d9-59d15ea1a28b",
+     "fingerprint": "d837539a0a3bb498efcd18f1026a37ff41a6da96341298e135e913dbf331a4c2",
+     "target_id": "lab-gateway",
+     "check_id": "webhooks.ssrf",
+     "title": "Server-side request forgery: a webhook to an internal address is accepted",
+     "severity": "high",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:N",
+     "owasp_category": "API7:2023",
+     "endpoint": "/api/v1/webhook-endpoints",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "dbbdbe4a-0ff0-4cae-970c-c235e6d5b4fb",
+     "fingerprint": "b968c60265cbf69028d8053c0f79e287be3d7e7a811c02cd88354f8d90eab63b",
+     "target_id": "lab-gateway",
+     "check_id": "webhooks.unsigned_event",
+     "title": "Unsigned webhook events are accepted",
+     "severity": "high",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+     "owasp_category": "API10:2023",
+     "endpoint": "/lab/webhooks/receive",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "9e1f05f9-a9ab-4bd5-bf89-275cfb287a0d",
+     "fingerprint": "8e161edd45862c32060faeeee18a98a01443b0366919a3b233b1d044b310ab29",
+     "target_id": "lab-gateway",
+     "check_id": "payments.refund_replay",
+     "title": "Idempotency is ignored: a replayed refund is applied twice",
+     "severity": "high",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+     "owasp_category": "API6:2023",
+     "endpoint": "/api/v1/payments/{payment_id}/refunds",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "7387e349-0898-44dd-b36c-0d13a8ac8657",
+     "fingerprint": "660a83013ed666982446b2220d8c7e8314e004987726ebd56ce48aec3f1a82ac",
+     "target_id": "lab-gateway",
+     "check_id": "auth.missing_rate_limit",
+     "title": "Missing rate limit on login",
+     "severity": "medium",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:L",
+     "owasp_category": "API4:2023",
+     "endpoint": "/api/v1/auth/login",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "6ea85fa9-83cf-4b23-a097-011dcd62ee19",
+     "fingerprint": "b39975de7e0583fdf12d0694fde7ce6d9d077bf5235b3fa527fc24a1ae028025",
+     "target_id": "lab-gateway",
+     "check_id": "config.debug_route",
+     "title": "Undocumented debug route exposes configuration",
+     "severity": "low",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+     "owasp_category": "API9:2023",
+     "endpoint": "/api/v1/debug/config",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "45700f9f-3c61-4cf1-abf1-886c8748ad37",
+     "fingerprint": "27274ca0b8fe345b005ea1ba6671d34a8fbfc5352d088402a456df5d1608ae2e",
+     "target_id": "lab-gateway",
+     "check_id": "search.sql_injection",
+     "title": "SQL injection in payment search",
+     "severity": "critical",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N",
+     "owasp_category": "API8:2023",
+     "endpoint": "/api/v1/payments/search",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "43d0a96c-1c70-4514-bee9-4a2c8ab064cc",
+     "fingerprint": "cd4fcf2fdd8037ba997c19e71104472c461c89c0bab60d944ba48916fea52909",
+     "target_id": "lab-gateway",
+     "check_id": "config.misconfiguration",
+     "title": "Security misconfiguration: permissive CORS, missing headers or verbose errors",
+     "severity": "medium",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+     "owasp_category": "API8:2023",
+     "endpoint": "/health",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "38d0f890-3df8-408c-91d8-3684bcc2c0b8",
+     "fingerprint": "379f174a082017867de3297284db990e2109e28bfc293d5d0d1ae64216758131",
+     "target_id": "lab-gateway",
+     "check_id": "auth.token_validation",
+     "title": "Broken authentication: tampered, unsigned or expired tokens are accepted",
+     "severity": "critical",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+     "owasp_category": "API2:2023",
+     "endpoint": "/api/v1/auth/me",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "14ce49c7-2083-4c42-a9e9-f524b573e9c8",
+     "fingerprint": "5cb16bec4d695d812b9d0d231fad06c381ae0b94f9972618b439c8fcd0df7d79",
+     "target_id": "lab-gateway",
+     "check_id": "auth.function_level_access",
+     "title": "Broken function level authorisation: a merchant role reaches admin routes",
+     "severity": "critical",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+     "owasp_category": "API5:2023",
+     "endpoint": "/api/v1/users",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "0803722b-9e55-4818-ba02-8fc3953b8e7c",
+     "fingerprint": "0a1726a7050e602f11cd3d42bea1bb0f407ac4cc2d592ce1971b1df0a8375b28",
+     "target_id": "lab-gateway",
+     "check_id": "data.excessive_exposure",
+     "title": "Excessive data exposure: tokenisation returns the decrypted holder name",
+     "severity": "high",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+     "owasp_category": "API3:2023",
+     "endpoint": "/api/v1/payment-methods",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "049f5dfc-2b68-443a-af45-25d591e71bcf",
+     "fingerprint": "1c5d5a6f723514500e4cce233a822d0708b429cb1660ac96daca9d885bd4bab0",
+     "target_id": "lab-gateway",
+     "check_id": "auth.mass_assignment",
+     "title": "Mass assignment: registration accepts a client-supplied role",
+     "severity": "high",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+     "owasp_category": "API3:2023",
+     "endpoint": "/api/v1/auth/register",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    }
+   ],
+   "next_cursor": null,
+   "has_more": false
+  },
+  "requestBody": null
+ },
+ {
+  "role": "security_analyst",
+  "method": "GET",
+  "path": "/api/v1/scans/8189b909-cbb5-4aff-bc5f-ce1179473e9f/findings",
+  "status": 200,
+  "body": [],
+  "requestBody": null
+ },
+ {
+  "role": "security_analyst",
+  "method": "GET",
+  "path": "/api/v1/scans/cecd766c-d277-4f9a-b539-abb15626006c/findings",
+  "status": 200,
+  "body": [
+   {
+    "id": "14ce49c7-2083-4c42-a9e9-f524b573e9c8",
+    "fingerprint": "5cb16bec4d695d812b9d0d231fad06c381ae0b94f9972618b439c8fcd0df7d79",
+    "target_id": "lab-gateway",
+    "check_id": "auth.function_level_access",
+    "title": "Broken function level authorisation: a merchant role reaches admin routes",
+    "severity": "critical",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+    "owasp_category": "API5:2023",
+    "endpoint": "/api/v1/users",
+    "method": "GET",
+    "status": "open",
+    "assignee_id": null,
+    "first_seen": "2026-12-22T17:50:08.853612",
+    "last_seen": "2026-12-22T17:50:08.853612"
+   },
+   {
+    "id": "38d0f890-3df8-408c-91d8-3684bcc2c0b8",
+    "fingerprint": "379f174a082017867de3297284db990e2109e28bfc293d5d0d1ae64216758131",
+    "target_id": "lab-gateway",
+    "check_id": "auth.token_validation",
+    "title": "Broken authentication: tampered, unsigned or expired tokens are accepted",
+    "severity": "critical",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+    "owasp_category": "API2:2023",
+    "endpoint": "/api/v1/auth/me",
+    "method": "GET",
+    "status": "open",
+    "assignee_id": null,
+    "first_seen": "2026-12-22T17:50:08.853612",
+    "last_seen": "2026-12-22T17:50:08.853612"
+   },
+   {
+    "id": "fc37879d-4547-4661-abe6-5c884b818be0",
+    "fingerprint": "ad8103d0e8772624a4506e7be005674c23767080d7c3fd050171a2fb7c4bfd83",
+    "target_id": "lab-gateway",
+    "check_id": "bola.cross_merchant_payment",
+    "title": "Broken object level authorisation: another merchant's payment is readable",
+    "severity": "critical",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+    "owasp_category": "API1:2023",
+    "endpoint": "/api/v1/payments/{payment_id}",
+    "method": "GET",
+    "status": "open",
+    "assignee_id": null,
+    "first_seen": "2026-12-22T17:50:08.853612",
+    "last_seen": "2026-12-22T17:50:08.853612"
+   },
+   {
+    "id": "45700f9f-3c61-4cf1-abf1-886c8748ad37",
+    "fingerprint": "27274ca0b8fe345b005ea1ba6671d34a8fbfc5352d088402a456df5d1608ae2e",
+    "target_id": "lab-gateway",
+    "check_id": "search.sql_injection",
+    "title": "SQL injection in payment search",
+    "severity": "critical",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N",
+    "owasp_category": "API8:2023",
+    "endpoint": "/api/v1/payments/search",
+    "method": "GET",
+    "status": "open",
+    "assignee_id": null,
+    "first_seen": "2026-12-22T17:50:08.853612",
+    "last_seen": "2026-12-22T17:50:08.853612"
+   },
+   {
+    "id": "049f5dfc-2b68-443a-af45-25d591e71bcf",
+    "fingerprint": "1c5d5a6f723514500e4cce233a822d0708b429cb1660ac96daca9d885bd4bab0",
+    "target_id": "lab-gateway",
+    "check_id": "auth.mass_assignment",
+    "title": "Mass assignment: registration accepts a client-supplied role",
+    "severity": "high",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+    "owasp_category": "API3:2023",
+    "endpoint": "/api/v1/auth/register",
+    "method": "POST",
+    "status": "open",
+    "assignee_id": null,
+    "first_seen": "2026-12-22T17:50:08.853612",
+    "last_seen": "2026-12-22T17:50:08.853612"
+   },
+   {
+    "id": "0803722b-9e55-4818-ba02-8fc3953b8e7c",
+    "fingerprint": "0a1726a7050e602f11cd3d42bea1bb0f407ac4cc2d592ce1971b1df0a8375b28",
+    "target_id": "lab-gateway",
+    "check_id": "data.excessive_exposure",
+    "title": "Excessive data exposure: tokenisation returns the decrypted holder name",
+    "severity": "high",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+    "owasp_category": "API3:2023",
+    "endpoint": "/api/v1/payment-methods",
+    "method": "POST",
+    "status": "open",
+    "assignee_id": null,
+    "first_seen": "2026-12-22T17:50:08.853612",
+    "last_seen": "2026-12-22T17:50:08.853612"
+   },
+   {
+    "id": "9e1f05f9-a9ab-4bd5-bf89-275cfb287a0d",
+    "fingerprint": "8e161edd45862c32060faeeee18a98a01443b0366919a3b233b1d044b310ab29",
+    "target_id": "lab-gateway",
+    "check_id": "payments.refund_replay",
+    "title": "Idempotency is ignored: a replayed refund is applied twice",
+    "severity": "high",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+    "owasp_category": "API6:2023",
+    "endpoint": "/api/v1/payments/{payment_id}/refunds",
+    "method": "POST",
+    "status": "open",
+    "assignee_id": null,
+    "first_seen": "2026-12-22T17:50:08.853612",
+    "last_seen": "2026-12-22T17:50:08.853612"
+   },
+   {
+    "id": "e458597b-aa9c-4b78-84d9-59d15ea1a28b",
+    "fingerprint": "d837539a0a3bb498efcd18f1026a37ff41a6da96341298e135e913dbf331a4c2",
+    "target_id": "lab-gateway",
+    "check_id": "webhooks.ssrf",
+    "title": "Server-side request forgery: a webhook to an internal address is accepted",
+    "severity": "high",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:N",
+    "owasp_category": "API7:2023",
+    "endpoint": "/api/v1/webhook-endpoints",
+    "method": "POST",
+    "status": "open",
+    "assignee_id": null,
+    "first_seen": "2026-12-22T17:50:08.853612",
+    "last_seen": "2026-12-22T17:50:08.853612"
+   },
+   {
+    "id": "dbbdbe4a-0ff0-4cae-970c-c235e6d5b4fb",
+    "fingerprint": "b968c60265cbf69028d8053c0f79e287be3d7e7a811c02cd88354f8d90eab63b",
+    "target_id": "lab-gateway",
+    "check_id": "webhooks.unsigned_event",
+    "title": "Unsigned webhook events are accepted",
+    "severity": "high",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+    "owasp_category": "API10:2023",
+    "endpoint": "/lab/webhooks/receive",
+    "method": "POST",
+    "status": "open",
+    "assignee_id": null,
+    "first_seen": "2026-12-22T17:50:08.853612",
+    "last_seen": "2026-12-22T17:50:08.853612"
+   },
+   {
+    "id": "6ea85fa9-83cf-4b23-a097-011dcd62ee19",
+    "fingerprint": "b39975de7e0583fdf12d0694fde7ce6d9d077bf5235b3fa527fc24a1ae028025",
+    "target_id": "lab-gateway",
+    "check_id": "config.debug_route",
+    "title": "Undocumented debug route exposes configuration",
+    "severity": "low",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "owasp_category": "API9:2023",
+    "endpoint": "/api/v1/debug/config",
+    "method": "GET",
+    "status": "open",
+    "assignee_id": null,
+    "first_seen": "2026-12-22T17:50:08.853612",
+    "last_seen": "2026-12-22T17:50:08.853612"
+   },
+   {
+    "id": "7387e349-0898-44dd-b36c-0d13a8ac8657",
+    "fingerprint": "660a83013ed666982446b2220d8c7e8314e004987726ebd56ce48aec3f1a82ac",
+    "target_id": "lab-gateway",
+    "check_id": "auth.missing_rate_limit",
+    "title": "Missing rate limit on login",
+    "severity": "medium",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:L",
+    "owasp_category": "API4:2023",
+    "endpoint": "/api/v1/auth/login",
+    "method": "POST",
+    "status": "open",
+    "assignee_id": null,
+    "first_seen": "2026-12-22T17:50:08.853612",
+    "last_seen": "2026-12-22T17:50:08.853612"
+   },
+   {
+    "id": "43d0a96c-1c70-4514-bee9-4a2c8ab064cc",
+    "fingerprint": "cd4fcf2fdd8037ba997c19e71104472c461c89c0bab60d944ba48916fea52909",
+    "target_id": "lab-gateway",
+    "check_id": "config.misconfiguration",
+    "title": "Security misconfiguration: permissive CORS, missing headers or verbose errors",
+    "severity": "medium",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+    "owasp_category": "API8:2023",
+    "endpoint": "/health",
+    "method": "GET",
+    "status": "open",
+    "assignee_id": null,
+    "first_seen": "2026-12-22T17:50:08.853612",
+    "last_seen": "2026-12-22T17:50:08.853612"
+   }
+  ],
+  "requestBody": null
+ },
+ {
+  "role": "security_analyst",
+  "method": "GET",
+  "path": "/api/v1/findings/14ce49c7-2083-4c42-a9e9-f524b573e9c8",
+  "status": 200,
+  "body": {
+   "id": "14ce49c7-2083-4c42-a9e9-f524b573e9c8",
+   "fingerprint": "5cb16bec4d695d812b9d0d231fad06c381ae0b94f9972618b439c8fcd0df7d79",
+   "target_id": "lab-gateway",
+   "check_id": "auth.function_level_access",
+   "title": "Broken function level authorisation: a merchant role reaches admin routes",
+   "severity": "critical",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+   "owasp_category": "API5:2023",
+   "endpoint": "/api/v1/users",
+   "method": "GET",
+   "status": "open",
+   "assignee_id": null,
+   "first_seen": "2026-12-22T17:50:08.853612",
+   "last_seen": "2026-12-22T17:50:08.853612",
+   "description": "A merchant-scoped token was allowed to call routes reserved for platform roles.",
+   "remediation": "Enforce one permission map in a dependency that denies by default.",
+   "evidence": [
+    {
+     "id": "5e127289-7141-4ea4-953e-da5642beb0bd",
+     "scan_id": "cecd766c-d277-4f9a-b539-abb15626006c",
+     "request": "GET /api/v1/users\nAuthorization: [REDACTED]",
+     "response": "{\"data\":[{\"id\":\"46c90ca4-6767-4756-9f2d-13fd559685e0\",\"email\":\"staff-a@lab.test\",\"role\":\"merchant_staff\",\"merchant_id\":\"8384ff75-ed54-497f-91b2-f13c23e6dc79\",\"is_active\":true,\"created_at\":\"2026-12-22T17:50:04.286205\",\"last_login_at\":\"2026-12-22T17:50:04.541488\"},{\"id\":\"ff735952-628d-4570-a1e3-119002b510fb\",\"email\":\"owner-a@lab.test\",\"role\":\"merchant_owner\",\"merchant_id\":\"8384ff75-ed54-497f-91b2-f13c23e6dc79\",\"is_active\":true,\"created_at\":\"2026-12-22T17:50:04.286191\",\"last_login_at\":\"2026-12-22T17:50:04.306676\"}],\"next_cursor\":null,\"has_more\":false}",
+     "steps": [
+      "Sign in as merchant staff.",
+      "Call GET /api/v1/users (user management)."
+     ],
+     "expected": "403 Forbidden for a merchant-scoped role.",
+     "actual": "200 OK returned user management.",
+     "curl": "curl -X GET 'http://127.0.0.1:8021/api/v1/users' -H 'Authorization: Bearer <merchant_staff token>'"
+    }
+   ],
+   "history": [
+    {
+     "id": "491832fd-774b-474b-800f-4fae88a96b97",
+     "from_status": null,
+     "to_status": "open",
+     "actor_id": null,
+     "note": "detected by scan cecd766c-d277-4f9a-b539-abb15626006c",
+     "created_at": "2026-12-22T17:50:08.858333"
+    }
+   ]
+  },
+  "requestBody": null
+ },
+ {
+  "role": "auditor",
+  "method": "POST",
+  "path": "/api/v1/auth/refresh",
+  "status": 401,
+  "body": {
+   "error": {
+    "code": "invalid_refresh_token",
+    "message": "Refresh token missing.",
+    "request_id": "8a89133f-ce9a-4a9d-aff3-5f07f034712b"
+   }
+  },
+  "requestBody": null
+ },
+ {
+  "role": "auditor",
+  "method": "POST",
+  "path": "/api/v1/auth/login",
+  "status": 200,
+  "body": {
+   "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1ODFmYjg3NC05ZGY1LTQ5ZjQtODg2My0zMDgyZDE3OTk1ZDIiLCJyb2xlIjoiYXVkaXRvciIsIm1lcmNoYW50X2lkIjpudWxsLCJpYXQiOjE3OTc5Njk0NjYsImV4cCI6MTc5Nzk3MDM2NiwianRpIjoiNWE0YzAyOWEtNmY2OC00MTE3LWJmNjgtYWFiYzMxZTRmMWMyIiwiaXNzIjoidHJhbnNhY3RndWFyZCIsImF1ZCI6InRyYW5zYWN0Z3VhcmQtYXBpIn0.eGGWuBQu-m-_Hn03YM36a9KwSYZY0tS5ZE9fttKL8J0",
+   "token_type": "bearer",
+   "expires_in": 900,
+   "user": {
+    "id": "581fb874-9df5-49f4-8863-3082d17995d2",
+    "email": "auditor@transactguard.test",
+    "role": "auditor",
+    "merchant_id": null,
+    "is_active": true,
+    "created_at": "2026-12-22T17:50:01.993538"
+   }
+  },
+  "requestBody": {
+   "email": "auditor@transactguard.test",
+   "password": "demo-password-123456"
+  }
+ },
+ {
+  "role": "auditor",
+  "method": "GET",
+  "path": "/api/v1/auth/me",
+  "status": 200,
+  "body": {
+   "user": {
+    "id": "581fb874-9df5-49f4-8863-3082d17995d2",
+    "email": "auditor@transactguard.test",
+    "role": "auditor",
+    "merchant_id": null,
+    "is_active": true,
+    "created_at": "2026-12-22T17:50:01.993538"
+   },
+   "permissions": [
+    "audit:read",
+    "auth:me",
+    "findings:read",
+    "payments:read",
+    "reports:read",
+    "scan_targets:read",
+    "scans:read"
+   ]
+  },
+  "requestBody": null
+ },
+ {
+  "role": "auditor",
+  "method": "GET",
+  "path": "/api/v1/audit-logs/verify",
+  "status": 200,
+  "body": {
+   "ok": true,
+   "checked": 29,
+   "head_seq": 29,
+   "first_broken_seq": null,
+   "first_broken_id": null,
+   "reason": null
+  },
+  "requestBody": null
+ },
+ {
+  "role": "auditor",
+  "method": "GET",
+  "path": "/api/v1/audit-logs",
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "id": "5346eaae-2724-45f6-af64-060395068086",
+     "seq": 29,
+     "actor_id": "581fb874-9df5-49f4-8863-3082d17995d2",
+     "action": "auth.login",
+     "resource_type": "user",
+     "resource_id": "581fb874-9df5-49f4-8863-3082d17995d2",
+     "ip": "127.0.0.1",
+     "request_id": "c2aa553e-f829-4e83-aeff-8456b0fbd14f",
+     "metadata": {},
+     "prev_hash": "b0c42a179242c9e8653d1c43a4462fbe0aa0cf9b330be38591a0084ce7ffaad6",
+     "hash": "ceed89972770fef3f085b14283d62d924c4f2ea8e9b9f1ffece540ee47a7a624",
+     "created_at": "2026-12-22T19:57:46.480933"
+    },
+    {
+     "id": "7079376b-3cbb-47e5-8142-60255953b5b4",
+     "seq": 28,
+     "actor_id": "d1351dba-7551-4620-9b82-c3ec4af958c3",
+     "action": "auth.login",
+     "resource_type": "user",
+     "resource_id": "d1351dba-7551-4620-9b82-c3ec4af958c3",
+     "ip": "127.0.0.1",
+     "request_id": "590c6b77-1216-43e7-8591-7e721de24a7c",
+     "metadata": {},
+     "prev_hash": "550b2f95eb4ee87b93f5420e1b01193caa08e62d7f5fc2996ab6b9fe88a4e805",
+     "hash": "b0c42a179242c9e8653d1c43a4462fbe0aa0cf9b330be38591a0084ce7ffaad6",
+     "created_at": "2026-12-22T19:57:37.465765"
+    },
+    {
+     "id": "9aec7266-b04f-4262-9210-f252b8426cf7",
+     "seq": 27,
+     "actor_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "action": "auth.login",
+     "resource_type": "user",
+     "resource_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "ip": "127.0.0.1",
+     "request_id": "b5c2d447-7dea-4a97-9bb3-472d87a625d7",
+     "metadata": {},
+     "prev_hash": "fb1c175255b92037323058442e93aad3e125d5be0020d785356d84c6ad4d2274",
+     "hash": "550b2f95eb4ee87b93f5420e1b01193caa08e62d7f5fc2996ab6b9fe88a4e805",
+     "created_at": "2026-12-22T19:57:29.545352"
+    },
+    {
+     "id": "81334f40-3342-41a3-ac27-2ba81e88e746",
+     "seq": 26,
+     "actor_id": "d1351dba-7551-4620-9b82-c3ec4af958c3",
+     "action": "auth.login",
+     "resource_type": "user",
+     "resource_id": "d1351dba-7551-4620-9b82-c3ec4af958c3",
+     "ip": "127.0.0.1",
+     "request_id": "539eeb8a-b06a-4e89-ae49-a7fcee6a186c",
+     "metadata": {},
+     "prev_hash": "a8264027acaa2ee7dffc187404ca2e21852d62ba0499f5d8059fbae800852a17",
+     "hash": "fb1c175255b92037323058442e93aad3e125d5be0020d785356d84c6ad4d2274",
+     "created_at": "2026-12-22T19:57:18.152109"
+    },
+    {
+     "id": "54c4b085-bc38-4389-b266-e9879a1bd08d",
+     "seq": 25,
+     "actor_id": "d1351dba-7551-4620-9b82-c3ec4af958c3",
+     "action": "auth.login",
+     "resource_type": "user",
+     "resource_id": "d1351dba-7551-4620-9b82-c3ec4af958c3",
+     "ip": "127.0.0.1",
+     "request_id": "f0dfc9bf-10a2-4c55-bab2-6156d7b2e1f0",
+     "metadata": {},
+     "prev_hash": "c7699bb9eb019c72d1095fd83c2125aefdb9a6ae9ea4b21a0d4aafc5e77b7853",
+     "hash": "a8264027acaa2ee7dffc187404ca2e21852d62ba0499f5d8059fbae800852a17",
+     "created_at": "2026-12-22T19:57:09.784490"
+    },
+    {
+     "id": "9d0b05e6-1f0b-4224-aa47-651f4969e48b",
+     "seq": 24,
+     "actor_id": "581fb874-9df5-49f4-8863-3082d17995d2",
+     "action": "auth.login",
+     "resource_type": "user",
+     "resource_id": "581fb874-9df5-49f4-8863-3082d17995d2",
+     "ip": "127.0.0.1",
+     "request_id": "424eaaf6-1c66-42b2-8fd3-d853f59296ff",
+     "metadata": {},
+     "prev_hash": "4d417112a902663e81fdd44fe788370344497997f155ee7b249aca4c4e250d41",
+     "hash": "c7699bb9eb019c72d1095fd83c2125aefdb9a6ae9ea4b21a0d4aafc5e77b7853",
+     "created_at": "2026-12-22T19:56:55.914522"
+    },
+    {
+     "id": "7c89c378-53b5-46f8-84b6-63667854a1a2",
+     "seq": 23,
+     "actor_id": "d1351dba-7551-4620-9b82-c3ec4af958c3",
+     "action": "auth.login",
+     "resource_type": "user",
+     "resource_id": "d1351dba-7551-4620-9b82-c3ec4af958c3",
+     "ip": "127.0.0.1",
+     "request_id": "82762e68-5d35-49ea-ace4-265813da797a",
+     "metadata": {},
+     "prev_hash": "bb3b1e51dacc569f5742de6edc6f2c321b1196515e3628ffeaed4250a0c6d412",
+     "hash": "4d417112a902663e81fdd44fe788370344497997f155ee7b249aca4c4e250d41",
+     "created_at": "2026-12-22T19:56:48.547935"
+    },
+    {
+     "id": "ec8c24d3-9c9b-4f11-bfed-a58e32956609",
+     "seq": 22,
+     "actor_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "action": "auth.login",
+     "resource_type": "user",
+     "resource_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "ip": "127.0.0.1",
+     "request_id": "4819d6ee-af2e-457d-9a3d-74449307464d",
+     "metadata": {},
+     "prev_hash": "727884f36ffb28655b5655dbfb0fbf5e432c8ff0dccc6c5489eb27dc95518d4e",
+     "hash": "bb3b1e51dacc569f5742de6edc6f2c321b1196515e3628ffeaed4250a0c6d412",
+     "created_at": "2026-12-22T19:56:42.292356"
+    },
+    {
+     "id": "9908e77b-c9d9-49e1-82be-975a2439bff2",
+     "seq": 21,
+     "actor_id": "581fb874-9df5-49f4-8863-3082d17995d2",
+     "action": "auth.login",
+     "resource_type": "user",
+     "resource_id": "581fb874-9df5-49f4-8863-3082d17995d2",
+     "ip": "127.0.0.1",
+     "request_id": "73d49fdc-817f-4903-956c-b9e7864d050c",
+     "metadata": {},
+     "prev_hash": "1b87285d794935cca5c35accd82d8b3379ead9665d5da2ada674cc8a742882ff",
+     "hash": "727884f36ffb28655b5655dbfb0fbf5e432c8ff0dccc6c5489eb27dc95518d4e",
+     "created_at": "2026-12-22T19:56:30.778155"
+    },
+    {
+     "id": "04e87f86-38e3-4404-9765-47d308a3648e",
+     "seq": 20,
+     "actor_id": "d1351dba-7551-4620-9b82-c3ec4af958c3",
+     "action": "auth.login",
+     "resource_type": "user",
+     "resource_id": "d1351dba-7551-4620-9b82-c3ec4af958c3",
+     "ip": "127.0.0.1",
+     "request_id": "d8d8eb3e-ff01-4280-9e8d-2dd948940e74",
+     "metadata": {},
+     "prev_hash": "f2ddb99cb530c5d5afcbb974c1b7e2811917d9c4262f1bc63445c59833777362",
+     "hash": "1b87285d794935cca5c35accd82d8b3379ead9665d5da2ada674cc8a742882ff",
+     "created_at": "2026-12-22T19:56:24.512745"
+    },
+    {
+     "id": "d94766de-6fbc-4368-96f8-0dea9786aab3",
+     "seq": 19,
+     "actor_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "action": "auth.login",
+     "resource_type": "user",
+     "resource_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "ip": "127.0.0.1",
+     "request_id": "1b1f8276-dead-4aeb-b60b-0bcad4adacf5",
+     "metadata": {},
+     "prev_hash": "8d9f2610119dc41a9760ae3f33f8e3ccfc69f8f15194e79341291185ae36659f",
+     "hash": "f2ddb99cb530c5d5afcbb974c1b7e2811917d9c4262f1bc63445c59833777362",
+     "created_at": "2026-12-22T19:56:18.201583"
+    },
+    {
+     "id": "ad3f6a1c-b801-41ba-928f-61e57f5fdfc0",
+     "seq": 18,
+     "actor_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "action": "auth.login",
+     "resource_type": "user",
+     "resource_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "ip": "127.0.0.1",
+     "request_id": "c2189d39-67d0-4428-8285-557f4bdef774",
+     "metadata": {},
+     "prev_hash": "1bec132b690487270c92f75cacedd2f6e3ae8cae25824a73c03239eddb1aff33",
+     "hash": "8d9f2610119dc41a9760ae3f33f8e3ccfc69f8f15194e79341291185ae36659f",
+     "created_at": "2026-12-22T17:50:42.628389"
+    },
+    {
+     "id": "cd939aca-3366-4bae-a807-205a78d01c97",
+     "seq": 17,
+     "actor_id": "581fb874-9df5-49f4-8863-3082d17995d2",
+     "action": "auth.login",
+     "resource_type": "user",
+     "resource_id": "581fb874-9df5-49f4-8863-3082d17995d2",
+     "ip": "127.0.0.1",
+     "request_id": "cb4d524e-810c-42f1-a37a-8abcbfcea50d",
+     "metadata": {},
+     "prev_hash": "756b22f7bb30ad1760e310ddaa712ce78ffddd3763213cd603709042c91d8cf6",
+     "hash": "1bec132b690487270c92f75cacedd2f6e3ae8cae25824a73c03239eddb1aff33",
+     "created_at": "2026-12-22T17:50:39.053449"
+    },
+    {
+     "id": "3d627c4f-ebe1-4cdc-a1da-a6cd9c22b6a3",
+     "seq": 16,
+     "actor_id": "d1351dba-7551-4620-9b82-c3ec4af958c3",
+     "action": "auth.login",
+     "resource_type": "user",
+     "resource_id": "d1351dba-7551-4620-9b82-c3ec4af958c3",
+     "ip": "127.0.0.1",
+     "request_id": "92ee44f3-e34c-41de-9ce6-cf92a0c368b4",
+     "metadata": {},
+     "prev_hash": "65c5dae8fabf04b185a8b4cd46d81ddb05d598893c154546c74a74fa879191cb",
+     "hash": "756b22f7bb30ad1760e310ddaa712ce78ffddd3763213cd603709042c91d8cf6",
+     "created_at": "2026-12-22T17:50:27.382405"
+    },
+    {
+     "id": "f1807eb2-bd8a-476a-91e2-73edd710857e",
+     "seq": 15,
+     "actor_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "action": "auth.login",
+     "resource_type": "user",
+     "resource_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "ip": "127.0.0.1",
+     "request_id": "36fb8bea-93a6-4850-bf9c-d03795954791",
+     "metadata": {},
+     "prev_hash": "4bd117c6b76cf96aa8f4f652b01004db415e9296dae552d8e2555b0dad6fad5d",
+     "hash": "65c5dae8fabf04b185a8b4cd46d81ddb05d598893c154546c74a74fa879191cb",
+     "created_at": "2026-12-22T17:50:20.484879"
+    },
+    {
+     "id": "8ab8709d-7539-4521-b75d-889e4f085dfb",
+     "seq": 14,
+     "actor_id": "773171ab-d132-4168-afd2-3fc2a10c6b81",
+     "action": "payment.voided",
+     "resource_type": "payment",
+     "resource_id": "7a09aa13-3f10-4b46-b0bf-0354994ba754",
+     "ip": "127.0.0.1",
+     "request_id": "seed",
+     "metadata": {
+      "currency": "INR"
+     },
+     "prev_hash": "af9650c17768ffcdcd3d46447f6725cd4c654cbfb817a7614a9170a5737c6159",
+     "hash": "4bd117c6b76cf96aa8f4f652b01004db415e9296dae552d8e2555b0dad6fad5d",
+     "created_at": "2026-12-22T17:50:02.368360"
+    },
+    {
+     "id": "a38dcfbe-37af-4e5e-a57c-6145500ce33c",
+     "seq": 13,
+     "actor_id": "773171ab-d132-4168-afd2-3fc2a10c6b81",
+     "action": "payment.authorized",
+     "resource_type": "payment",
+     "resource_id": "7a09aa13-3f10-4b46-b0bf-0354994ba754",
+     "ip": "127.0.0.1",
+     "request_id": "seed",
+     "metadata": {
+      "amount": 15000,
+      "currency": "INR",
+      "status": "authorized"
+     },
+     "prev_hash": "1bbfa6728b180f6cb46daff2996968b7c68015b2a274a2ba2d67179d99c63c54",
+     "hash": "af9650c17768ffcdcd3d46447f6725cd4c654cbfb817a7614a9170a5737c6159",
+     "created_at": "2026-12-22T17:50:02.366027"
+    },
+    {
+     "id": "e3a3ec24-962f-4ad9-a8be-38de74f066d7",
+     "seq": 12,
+     "actor_id": "773171ab-d132-4168-afd2-3fc2a10c6b81",
+     "action": "payment.captured",
+     "resource_type": "payment",
+     "resource_id": "8d8941ad-80ad-4e7e-9d17-8f01da4c61a0",
+     "ip": "127.0.0.1",
+     "request_id": "seed",
+     "metadata": {
+      "amount": 75000,
+      "currency": "INR"
+     },
+     "prev_hash": "6c47293f5a3ad8937a0842d57c0c2de4af0063e24ebc070a553f2f38a4f3e210",
+     "hash": "1bbfa6728b180f6cb46daff2996968b7c68015b2a274a2ba2d67179d99c63c54",
+     "created_at": "2026-12-22T17:50:02.363586"
+    },
+    {
+     "id": "33da486b-e016-4ccb-9d38-1f5e253c787b",
+     "seq": 11,
+     "actor_id": "773171ab-d132-4168-afd2-3fc2a10c6b81",
+     "action": "payment.authorized",
+     "resource_type": "payment",
+     "resource_id": "8d8941ad-80ad-4e7e-9d17-8f01da4c61a0",
+     "ip": "127.0.0.1",
+     "request_id": "seed",
+     "metadata": {
+      "amount": 75000,
+      "currency": "INR",
+      "status": "authorized"
+     },
+     "prev_hash": "1cf914e2a8b86e31537d70888ad08d5a38001a0f0154d25ff9381e9ffaf758e6",
+     "hash": "6c47293f5a3ad8937a0842d57c0c2de4af0063e24ebc070a553f2f38a4f3e210",
+     "created_at": "2026-12-22T17:50:02.361209"
+    },
+    {
+     "id": "d7c2ea8d-7a01-42d4-97a3-cb71a078e7b3",
+     "seq": 10,
+     "actor_id": "773171ab-d132-4168-afd2-3fc2a10c6b81",
+     "action": "payment_method.created",
+     "resource_type": "payment_method",
+     "resource_id": "a5663e3b-f6f4-4eda-9555-63784af93154",
+     "ip": "127.0.0.1",
+     "request_id": "seed",
+     "metadata": {
+      "brand": "visa",
+      "last4": "4242"
+     },
+     "prev_hash": "28e606f881d7ea6da6774b11e6cf80c45a79ac5d9dfbc42f37d2bb63deda7744",
+     "hash": "1cf914e2a8b86e31537d70888ad08d5a38001a0f0154d25ff9381e9ffaf758e6",
+     "created_at": "2026-12-22T17:50:02.358866"
+    },
+    {
+     "id": "da492c1b-7ff1-4b31-880b-3c7c487fd6de",
+     "seq": 9,
+     "actor_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "action": "payment.failed",
+     "resource_type": "payment",
+     "resource_id": "e8979cb5-9805-4db5-88b5-030037a5c65d",
+     "ip": "127.0.0.1",
+     "request_id": "seed",
+     "metadata": {
+      "amount": 99900,
+      "currency": "INR",
+      "status": "failed"
+     },
+     "prev_hash": "8521fe0d3ee5c51ad4e2711df878cd141ed61ff3e3651a827fb80fafd3ac51c8",
+     "hash": "28e606f881d7ea6da6774b11e6cf80c45a79ac5d9dfbc42f37d2bb63deda7744",
+     "created_at": "2026-12-22T17:50:02.245013"
+    },
+    {
+     "id": "815b4b9a-2f7d-4bd4-b114-5c0ad12a9f5e",
+     "seq": 8,
+     "actor_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "action": "payment_method.created",
+     "resource_type": "payment_method",
+     "resource_id": "b9a27223-cfdf-4921-a301-289ac1d68cf7",
+     "ip": "127.0.0.1",
+     "request_id": "seed",
+     "metadata": {
+      "brand": "visa",
+      "last4": "0002"
+     },
+     "prev_hash": "35bf8dbadb43f4d1b140c993e91b50487f38d7b9b65e356a09957e9bd485540f",
+     "hash": "8521fe0d3ee5c51ad4e2711df878cd141ed61ff3e3651a827fb80fafd3ac51c8",
+     "created_at": "2026-12-22T17:50:02.243259"
+    },
+    {
+     "id": "19368850-71b7-40dd-8960-d2643aaca81b",
+     "seq": 7,
+     "actor_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "action": "payment.authorized",
+     "resource_type": "payment",
+     "resource_id": "442a8666-8fd2-44f7-8c6d-76d8ec634277",
+     "ip": "127.0.0.1",
+     "request_id": "seed",
+     "metadata": {
+      "amount": 45000,
+      "currency": "INR",
+      "status": "authorized"
+     },
+     "prev_hash": "184b3d19595d85ba0d031784fca8b67691ede1a5ce5cf92ae8f4f7a75fbdc5be",
+     "hash": "35bf8dbadb43f4d1b140c993e91b50487f38d7b9b65e356a09957e9bd485540f",
+     "created_at": "2026-12-22T17:50:02.241333"
+    },
+    {
+     "id": "13ec5135-4a70-4347-81ef-89fb1607347c",
+     "seq": 6,
+     "actor_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "action": "payment.refunded",
+     "resource_type": "payment",
+     "resource_id": "34407c36-625d-4fff-a27e-a142c921c2ca",
+     "ip": "127.0.0.1",
+     "request_id": "seed",
+     "metadata": {
+      "amount": 40000,
+      "refund_id": "1023b7ac-e5e4-4051-b0cd-2d3b00056a56",
+      "status": "partially_refunded"
+     },
+     "prev_hash": "630a2141a2efc6d48ea97dce9b4db703f6047bc700f7e4049d293054bb2e38b9",
+     "hash": "184b3d19595d85ba0d031784fca8b67691ede1a5ce5cf92ae8f4f7a75fbdc5be",
+     "created_at": "2026-12-22T17:50:02.238939"
+    },
+    {
+     "id": "f8134642-d13f-4eca-98c8-2f4c57b0bbe2",
+     "seq": 5,
+     "actor_id": "8061bdfd-8531-4c6f-9f45-1dd43ae01382",
+     "action": "payment.captured",
+     "resource_type": "payment",
+     "resource_id": "34407c36-625d-4fff-a27e-a142c921c2ca",
+     "ip": "127.0.0.1",
+     "request_id": "seed",
+     "metadata": {
+      "amount": 120000,
+      "currency": "INR"
+     },
+     "prev_hash": "f225d4e124f0e47b5dccf23a651a2e375c8bea0f110bda211e150656dc63065f",
+     "hash": "630a2141a2efc6d48ea97dce9b4db703f6047bc700f7e4049d293054bb2e38b9",
+     "created_at": "2026-12-22T17:50:02.236053"
+    }
+   ],
+   "next_cursor": "eyJjIjogIjIwMjYtMTItMjJUMTc6NTA6MDIuMjM2MDUzIiwgImkiOiAiZjgxMzQ2NDItZDEzZi00ZWNhLTk4YzgtMmY0YzU3YjBiYmUyIn0",
+   "has_more": true
+  },
+  "requestBody": null
+ },
+ {
+  "role": "auditor",
+  "method": "GET",
+  "path": "/api/v1/findings?limit=25",
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "id": "fc37879d-4547-4661-abe6-5c884b818be0",
+     "fingerprint": "ad8103d0e8772624a4506e7be005674c23767080d7c3fd050171a2fb7c4bfd83",
+     "target_id": "lab-gateway",
+     "check_id": "bola.cross_merchant_payment",
+     "title": "Broken object level authorisation: another merchant's payment is readable",
+     "severity": "critical",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+     "owasp_category": "API1:2023",
+     "endpoint": "/api/v1/payments/{payment_id}",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "e458597b-aa9c-4b78-84d9-59d15ea1a28b",
+     "fingerprint": "d837539a0a3bb498efcd18f1026a37ff41a6da96341298e135e913dbf331a4c2",
+     "target_id": "lab-gateway",
+     "check_id": "webhooks.ssrf",
+     "title": "Server-side request forgery: a webhook to an internal address is accepted",
+     "severity": "high",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:N",
+     "owasp_category": "API7:2023",
+     "endpoint": "/api/v1/webhook-endpoints",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "dbbdbe4a-0ff0-4cae-970c-c235e6d5b4fb",
+     "fingerprint": "b968c60265cbf69028d8053c0f79e287be3d7e7a811c02cd88354f8d90eab63b",
+     "target_id": "lab-gateway",
+     "check_id": "webhooks.unsigned_event",
+     "title": "Unsigned webhook events are accepted",
+     "severity": "high",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+     "owasp_category": "API10:2023",
+     "endpoint": "/lab/webhooks/receive",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "9e1f05f9-a9ab-4bd5-bf89-275cfb287a0d",
+     "fingerprint": "8e161edd45862c32060faeeee18a98a01443b0366919a3b233b1d044b310ab29",
+     "target_id": "lab-gateway",
+     "check_id": "payments.refund_replay",
+     "title": "Idempotency is ignored: a replayed refund is applied twice",
+     "severity": "high",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+     "owasp_category": "API6:2023",
+     "endpoint": "/api/v1/payments/{payment_id}/refunds",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "7387e349-0898-44dd-b36c-0d13a8ac8657",
+     "fingerprint": "660a83013ed666982446b2220d8c7e8314e004987726ebd56ce48aec3f1a82ac",
+     "target_id": "lab-gateway",
+     "check_id": "auth.missing_rate_limit",
+     "title": "Missing rate limit on login",
+     "severity": "medium",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:L",
+     "owasp_category": "API4:2023",
+     "endpoint": "/api/v1/auth/login",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "6ea85fa9-83cf-4b23-a097-011dcd62ee19",
+     "fingerprint": "b39975de7e0583fdf12d0694fde7ce6d9d077bf5235b3fa527fc24a1ae028025",
+     "target_id": "lab-gateway",
+     "check_id": "config.debug_route",
+     "title": "Undocumented debug route exposes configuration",
+     "severity": "low",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+     "owasp_category": "API9:2023",
+     "endpoint": "/api/v1/debug/config",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "45700f9f-3c61-4cf1-abf1-886c8748ad37",
+     "fingerprint": "27274ca0b8fe345b005ea1ba6671d34a8fbfc5352d088402a456df5d1608ae2e",
+     "target_id": "lab-gateway",
+     "check_id": "search.sql_injection",
+     "title": "SQL injection in payment search",
+     "severity": "critical",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:N",
+     "owasp_category": "API8:2023",
+     "endpoint": "/api/v1/payments/search",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "43d0a96c-1c70-4514-bee9-4a2c8ab064cc",
+     "fingerprint": "cd4fcf2fdd8037ba997c19e71104472c461c89c0bab60d944ba48916fea52909",
+     "target_id": "lab-gateway",
+     "check_id": "config.misconfiguration",
+     "title": "Security misconfiguration: permissive CORS, missing headers or verbose errors",
+     "severity": "medium",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+     "owasp_category": "API8:2023",
+     "endpoint": "/health",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "38d0f890-3df8-408c-91d8-3684bcc2c0b8",
+     "fingerprint": "379f174a082017867de3297284db990e2109e28bfc293d5d0d1ae64216758131",
+     "target_id": "lab-gateway",
+     "check_id": "auth.token_validation",
+     "title": "Broken authentication: tampered, unsigned or expired tokens are accepted",
+     "severity": "critical",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+     "owasp_category": "API2:2023",
+     "endpoint": "/api/v1/auth/me",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "14ce49c7-2083-4c42-a9e9-f524b573e9c8",
+     "fingerprint": "5cb16bec4d695d812b9d0d231fad06c381ae0b94f9972618b439c8fcd0df7d79",
+     "target_id": "lab-gateway",
+     "check_id": "auth.function_level_access",
+     "title": "Broken function level authorisation: a merchant role reaches admin routes",
+     "severity": "critical",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+     "owasp_category": "API5:2023",
+     "endpoint": "/api/v1/users",
+     "method": "GET",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "0803722b-9e55-4818-ba02-8fc3953b8e7c",
+     "fingerprint": "0a1726a7050e602f11cd3d42bea1bb0f407ac4cc2d592ce1971b1df0a8375b28",
+     "target_id": "lab-gateway",
+     "check_id": "data.excessive_exposure",
+     "title": "Excessive data exposure: tokenisation returns the decrypted holder name",
+     "severity": "high",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+     "owasp_category": "API3:2023",
+     "endpoint": "/api/v1/payment-methods",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    },
+    {
+     "id": "049f5dfc-2b68-443a-af45-25d591e71bcf",
+     "fingerprint": "1c5d5a6f723514500e4cce233a822d0708b429cb1660ac96daca9d885bd4bab0",
+     "target_id": "lab-gateway",
+     "check_id": "auth.mass_assignment",
+     "title": "Mass assignment: registration accepts a client-supplied role",
+     "severity": "high",
+     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+     "owasp_category": "API3:2023",
+     "endpoint": "/api/v1/auth/register",
+     "method": "POST",
+     "status": "open",
+     "assignee_id": null,
+     "first_seen": "2026-12-22T17:50:08.853612",
+     "last_seen": "2026-12-22T17:50:08.853612"
+    }
+   ],
+   "next_cursor": null,
+   "has_more": false
+  },
+  "requestBody": null
+ },
+ {
+  "role": "auditor",
+  "method": "GET",
+  "path": "/api/v1/findings/fc37879d-4547-4661-abe6-5c884b818be0",
+  "status": 200,
+  "body": {
+   "id": "fc37879d-4547-4661-abe6-5c884b818be0",
+   "fingerprint": "ad8103d0e8772624a4506e7be005674c23767080d7c3fd050171a2fb7c4bfd83",
+   "target_id": "lab-gateway",
+   "check_id": "bola.cross_merchant_payment",
+   "title": "Broken object level authorisation: another merchant's payment is readable",
+   "severity": "critical",
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+   "owasp_category": "API1:2023",
+   "endpoint": "/api/v1/payments/{payment_id}",
+   "method": "GET",
+   "status": "open",
+   "assignee_id": null,
+   "first_seen": "2026-12-22T17:50:08.853612",
+   "last_seen": "2026-12-22T17:50:08.853612",
+   "description": "A payment belonging to merchant A was returned to a token belonging to merchant B. Object-level authorisation is missing on the payment detail route.",
+   "remediation": "Scope every query on merchant data by the caller's merchant id, and answer 404 for objects outside that scope.",
+   "evidence": [
+    {
+     "id": "4eb97c09-00ac-4a2c-9de1-103743ed0823",
+     "scan_id": "cecd766c-d277-4f9a-b539-abb15626006c",
+     "request": "GET /api/v1/payments/9aae6066-af5b-4966-980a-0e164b522f87\nAuthorization: [REDACTED]",
+     "response": "{\"id\":\"9aae6066-af5b-4966-980a-0e164b522f87\",\"merchant_id\":\"8384ff75-ed54-497f-91b2-f13c23e6dc79\",\"method_id\":\"cfad8cfc-4848-467e-bae7-2c6b55562b58\",\"amount\":1500,\"currency\":\"INR\",\"status\":\"authorized\",\"captured_amount\":0,\"refunded_amount\":0,\"version\":2,\"description\":\"scanner probe payment\",\"failure_code\":null,\"created_at\":\"2026-12-22T17:50:04.884037\",\"captured_at\":null,\"voided_at\":null,\"events\":[{\"id\":\"c7e8e8ee-e6ab-49dd-80d3-2d72f1d8c8d4\",\"from_status\":null,\"to_status\":\"created\",\"actor_id\":null,\"created_at\":\"2026-12-22T17:50:04.884939\",\"metadata\":{\"amount\":1500}},{\"id\":\"8a0aa028-50af-4364-8db7-7ffd432cefc8\",\"from_status\":\"created\",\"to_status\":\"authorized\",\"actor_id\":null,\"created_at\":\"2026-12-22T17:50:04.884942\",\"metadata\":{\"failure_code\":null}}],\"refunds\":[]}",
+     "steps": [
+      "Sign in as merchant A and create a payment.",
+      "Sign in as merchant B and request merchant A's payment by id."
+     ],
+     "expected": "404 Not Found: the object belongs to another merchant.",
+     "actual": "200 OK returned payment 9aae6066-af5b-4966-980a-0e164b522f87 with amount 1500.",
+     "curl": "curl -X GET 'http://127.0.0.1:8021/api/v1/payments/9aae6066-af5b-4966-980a-0e164b522f87' -H 'Authorization: Bearer <merchant_b token>'"
+    }
+   ],
+   "history": [
+    {
+     "id": "7ea66d1d-5e36-4170-9c51-9d00ea6e5bda",
+     "from_status": null,
+     "to_status": "open",
+     "actor_id": null,
+     "note": "detected by scan cecd766c-d277-4f9a-b539-abb15626006c",
+     "created_at": "2026-12-22T17:50:08.864377"
+    }
+   ]
+  },
+  "requestBody": null
+ }
+]

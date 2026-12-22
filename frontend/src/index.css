@@ -258,3 +258,22 @@ tbody tr:hover { background: var(--surface-2); }
   .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
   .kv { grid-template-columns: 1fr; gap: 2px 0; }
 }
+
+/* Recorded-demo chrome: only rendered when the static showcase build is running. */
+.demo-banner {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 20px; background: #1f2a44; color: #e7ecfb; font-size: 12.5px;
+  border-bottom: 1px solid #2b3a5c;
+}
+.demo-banner strong { color: #fff; font-weight: 600; }
+.demo-note {
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  margin-bottom: 14px; background: #f8fafc;
+}
+.demo-note-title { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+.demo-account {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%;
+  padding: 6px 8px; border: 1px solid transparent; border-radius: 8px;
+  background: transparent; cursor: pointer; font: inherit; text-align: left; color: var(--ink);
+}
+.demo-account:hover { background: #eef2f9; border-color: var(--line); }

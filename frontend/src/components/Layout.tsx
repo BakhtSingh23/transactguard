@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { DEMO_MODE } from "../demo/replay";
 
 interface NavItem {
   to: string;
@@ -100,6 +101,14 @@ export function Layout() {
         </div>
       </nav>
       <div className="main">
+        {DEMO_MODE ? (
+          <div className="demo-banner" role="status">
+            <strong>Recorded demo</strong>
+            <span>
+              Captured from a real scan of the flawed lab. Read-only; nothing here talks to a server.
+            </span>
+          </div>
+        ) : null}
         <header className="topbar">
           <div>
             <div className="crumbs">TransactGuard / {title}</div>
