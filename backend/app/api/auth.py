@@ -5,6 +5,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user, request_meta
 from app.core.config import get_settings
+from app.core.errors import AppError
+from app.core.flawstate import get_flaws
+from app.core.permissions import ALL_ROLES
 from app.core.db import get_session
 from app.core.permissions import permissions_for_role
 from app.core.rate_limit import (
@@ -64,12 +67,25 @@ async def register(
 ) -> LoginResponse:
     meta = request_meta(request)
     await enforce(register_ip_key(meta.ip or "unknown"), limits()["register"])
+
+    mass_assignment = get_flaws().enabled("FLAW_MASS_ASSIGN")
+    if not mass_assignment and (payload.role is not None or payload.merchant_id is not None):
+        raise AppError(
+            "validation_error",
+            "role and merchant_id are set by the server and must not be sent.",
+            422,
+        )
+    if mass_assignment and payload.role is not None and payload.role not in ALL_ROLES:
+        raise AppError("validation_error", "Unknown role.", 422)
+
     user = await auth_service.register_merchant(
         session,
         merchant_name=payload.merchant_name,
         email=payload.email,
         password=payload.password,
         meta=meta,
+        role=payload.role if mass_assignment else None,
+        merchant_id=payload.merchant_id if mass_assignment else None,
     )
     issued = await auth_service.start_session(
         session, user, meta=meta, user_agent=request.headers.get("user-agent")

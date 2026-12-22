@@ -4,7 +4,7 @@ A simulated payment gateway, plus a scanner that attacks it and reports what it 
 
 Built to the TransactGuard build specification (Dec 22, 2026).
 
-**Status: phases 1-4 are built** (foundation, identity, payments, protection). Phases 5-8 (scanner, ZAP, dashboard, finish) are next. See `PROGRESS.md` for exactly what runs and what does not yet.
+**Status: phases 1-5 are built** (foundation, identity, payments, protection, scanner). Phases 6-8 (ZAP and reports, dashboard, finish) are next. See `PROGRESS.md` for exactly what runs and what does not yet.
 
 ---
 
@@ -25,7 +25,10 @@ Built to the TransactGuard build specification (Dec 22, 2026).
 | Signed webhooks with the outbox pattern, retry ladder, SSRF guard | Done and tested (17 API/worker tests, 37 unit tests). |
 | merchant_mock receiver (signature, 300 s window, event de-duplication) | Written. **Not run** as a container here. |
 | Rate limiting (login, register, payment writes, general) | Done. The PostgreSQL store is written; only the in-memory store has been executed here. |
-| Scanner, ZAP, dashboard | Not built yet (phases 5-7). |
+| Lab target with 12 switchable flaws, refused outside APP_MODE=lab | Done and tested (13 tests: one per switch plus a clean-lab sweep). |
+| 12 custom scanner checks, runner, worker, findings API | Done and tested end to end: 12 of 12 detected, 0 on a clean lab. |
+| ZAP and the report export | Not built yet (phase 6). |
+| Dashboard | Not built yet (phase 7). |
 
 ---
 

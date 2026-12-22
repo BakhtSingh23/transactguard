@@ -57,6 +57,8 @@ async def register_merchant(
     email: str,
     password: str,
     meta: RequestMeta,
+    role: str | None = None,
+    merchant_id: uuid.UUID | None = None,
 ) -> User:
     existing = (await session.execute(select(User).where(User.email == email))).scalar_one_or_none()
     if existing is not None:
@@ -66,13 +68,16 @@ async def register_merchant(
     session.add(merchant)
     await session.flush()
 
-    # Self-registration always creates a merchant owner. A client-sent role or
-    # merchant_id never reaches this point: the request schema forbids extras.
+    # Self-registration always creates a merchant owner. role and merchant_id
+    # are only non-None under the lab flaw FLAW_MASS_ASSIGN, which the route
+    # refuses to honour outside APP_MODE=lab.
+    effective_role = role or "merchant_owner"
+    effective_merchant = merchant_id if (role and role in ("admin", "analyst", "auditor")) else merchant.id
     user = User(
         email=email,
         password_hash=hash_password(password),
-        role="merchant_owner",
-        merchant_id=merchant.id,
+        role=effective_role,
+        merchant_id=effective_merchant,
         is_active=True,
     )
     session.add(user)

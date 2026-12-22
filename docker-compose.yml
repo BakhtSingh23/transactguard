@@ -9,6 +9,7 @@ x-backend-env: &backend-env
   CORS_ORIGINS: ${CORS_ORIGINS}
   WEBHOOK_ALLOWED_HOSTS: ${WEBHOOK_ALLOWED_HOSTS}
   SEED_PASSWORD: ${SEED_PASSWORD}
+  MOCK_WEBHOOK_SECRET: ${MOCK_WEBHOOK_SECRET}
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
   COOKIE_SECURE: ${COOKIE_SECURE:-false}
 
@@ -52,7 +53,10 @@ services:
   worker:
     build:
       context: ./backend
-    environment: *backend-env
+    environment:
+      <<: *backend-env
+      LAB_API_URL: http://lab_api:8000
+      LAB_RESET_TOKEN: ${LAB_RESET_TOKEN}
     command: ["python", "-m", "app.worker"]
     depends_on:
       db:
@@ -61,7 +65,9 @@ services:
         condition: service_started
       merchant_mock:
         condition: service_started
-    networks: [app_net]
+      lab_api:
+        condition: service_started
+    networks: [app_net, lab_internal]
 
   merchant_mock:
     build:
@@ -75,9 +81,59 @@ services:
     networks: [app_net]
     # Internal only: the receiver is reachable from the worker, never from the host.
 
+  lab_db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: ${LAB_POSTGRES_PASSWORD}
+      POSTGRES_DB: lab
+    volumes:
+      - lab_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d lab"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [lab_internal]
+
+  lab_api:
+    build:
+      context: ./backend
+    environment:
+      <<: *backend-env
+      APP_MODE: lab
+      DATABASE_URL: postgresql+asyncpg://lab:${LAB_POSTGRES_PASSWORD}@lab_db:5432/lab
+      LAB_RESET_TOKEN: ${LAB_RESET_TOKEN}
+      FLAW_BOLA: ${FLAW_BOLA:-false}
+      FLAW_JWT: ${FLAW_JWT:-false}
+      FLAW_MASS_ASSIGN: ${FLAW_MASS_ASSIGN:-false}
+      FLAW_DATA_EXPOSURE: ${FLAW_DATA_EXPOSURE:-false}
+      FLAW_NO_RATE_LIMIT: ${FLAW_NO_RATE_LIMIT:-false}
+      FLAW_BFLA: ${FLAW_BFLA:-false}
+      FLAW_NO_IDEMPOTENCY: ${FLAW_NO_IDEMPOTENCY:-false}
+      FLAW_SSRF: ${FLAW_SSRF:-false}
+      FLAW_SQLI: ${FLAW_SQLI:-false}
+      FLAW_MISCONFIG: ${FLAW_MISCONFIG:-false}
+      FLAW_DEBUG_ROUTE: ${FLAW_DEBUG_ROUTE:-false}
+      FLAW_WEBHOOK_UNSIGNED: ${FLAW_WEBHOOK_UNSIGNED:-false}
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000"
+    depends_on:
+      lab_db:
+        condition: service_healthy
+    networks: [lab_internal]
+    # No published port: the deliberately vulnerable target is unreachable from the host.
+
 volumes:
   db_data:
+  lab_db_data:
 
 networks:
   app_net:
     driver: bridge
+  lab_internal:
+    driver: bridge
+    # internal: true gives this network no route off the host. The lab target,
+    # its database and (from phase 6) ZAP live here; the worker joins both.
+    internal: true

@@ -40,9 +40,12 @@ def client_ip(scope: Scope) -> str:
 class RequestContextMiddleware:
     """Assigns a request id, exposes it to handlers, adds response headers."""
 
-    def __init__(self, app: ASGIApp, *, enable_hsts: bool = False) -> None:
+    def __init__(
+        self, app: ASGIApp, *, enable_hsts: bool = False, enable_security_headers: bool = True
+    ) -> None:
         self.app = app
         self.enable_hsts = enable_hsts
+        self.enable_security_headers = enable_security_headers
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -64,8 +67,9 @@ class RequestContextMiddleware:
                 status_holder["status"] = message["status"]
                 mutable = MutableHeaders(scope=message)
                 mutable[REQUEST_ID_HEADER] = request_id
-                for name, value in SECURITY_HEADERS.items():
-                    mutable.setdefault(name, value)
+                if self.enable_security_headers:
+                    for name, value in SECURITY_HEADERS.items():
+                        mutable.setdefault(name, value)
                 if self.enable_hsts:
                     mutable.setdefault(
                         "Strict-Transport-Security", "max-age=31536000; includeSubDomains"

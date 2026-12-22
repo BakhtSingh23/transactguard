@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.db import get_database
+from app.core.flawstate import get_flaws
 from app.services.idempotency import (
     IdempotencyService,
     compute_request_hash,
@@ -34,6 +35,12 @@ async def run_idempotent(
     body: dict[str, Any],
     work: Callable[[], Awaitable[tuple[int, dict[str, Any]]]],
 ) -> JSONResponse:
+    if get_flaws().enabled("FLAW_NO_IDEMPOTENCY"):
+        # Lab flaw: the header is ignored and the work runs every time.
+        status_code, payload = await work()
+        await session.commit()
+        return JSONResponse(status_code=status_code, content=payload)
+
     key = validate_key(idempotency_key)
     request_hash = compute_request_hash(request.method, request.url.path, body)
     service = idempotency_service()

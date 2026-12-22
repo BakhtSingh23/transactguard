@@ -13,11 +13,18 @@ Password = Annotated[str, Field(min_length=MIN_PASSWORD_LENGTH, max_length=MAX_P
 
 
 class RegisterRequest(StrictModel):
-    """Self-registration. role and merchant_id are not accepted at all."""
+    """Self-registration.
+
+    role and merchant_id are declared only so the API can reject them with a
+    clear message; the server sets both. Under the lab flaw FLAW_MASS_ASSIGN
+    they are honoured instead.
+    """
 
     merchant_name: str = Field(min_length=2, max_length=200)
     email: str
     password: Password
+    role: str | None = None
+    merchant_id: uuid.UUID | None = None
 
     @field_validator("email")
     @classmethod

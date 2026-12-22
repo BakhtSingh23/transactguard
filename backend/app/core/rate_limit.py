@@ -165,6 +165,10 @@ def get_rate_limiter() -> RateLimiter:
 
 async def enforce(key: str, limit_per_minute: int) -> None:
     """Consume one token or raise 429 with Retry-After."""
+    from app.core.flawstate import get_flaws
+
+    if get_flaws().enabled("FLAW_NO_RATE_LIMIT"):
+        return
     decision = await get_rate_limiter().consume(key, limit_per_minute)
     if not decision.allowed:
         raise RateLimitedError(decision.retry_after_seconds)

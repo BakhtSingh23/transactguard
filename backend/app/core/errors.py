@@ -79,7 +79,7 @@ def _request_id(request: Request) -> str:
     return getattr(request.state, "request_id", "-")
 
 
-def install_error_handlers(app: FastAPI) -> None:
+def install_error_handlers(app: FastAPI, *, verbose: bool = False) -> None:
     @app.exception_handler(AppError)
     async def _app_error(request: Request, exc: AppError) -> JSONResponse:
         body = error_body(exc.code, exc.message, _request_id(request))
@@ -124,7 +124,11 @@ def install_error_handlers(app: FastAPI) -> None:
     async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
         request_id = _request_id(request)
         logger.exception("unhandled_error request_id=%s path=%s", request_id, request.url.path)
+        body = error_body("internal_error", "Internal server error.", request_id)
+        if verbose:
+            # Lab flaw FLAW_MISCONFIG: internals leak to the client.
+            body["error"]["message"] = f"{type(exc).__name__}: {exc}"
+            body["error"]["details"] = {"type": type(exc).__name__, "path": request.url.path}
         return JSONResponse(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            content=error_body("internal_error", "Internal server error.", request_id),
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, content=body
         )

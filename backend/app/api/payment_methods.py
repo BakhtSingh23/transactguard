@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import request_meta, require_merchant_actor, require_permission
 from app.core.config import get_settings
 from app.core.db import get_session
+from app.core.flawstate import get_flaws
 from app.core.rate_limit import enforce, limits, merchant_write_key
 from app.models.user import User
 from app.schemas.payments import PaymentMethodCreate, PaymentMethodResponse
@@ -44,4 +45,19 @@ async def tokenise(
     )
     await session.commit()
     # The CVV was validated by the schema and is never stored or echoed.
+    if get_flaws().enabled("FLAW_DATA_EXPOSURE"):
+        # Lab flaw: more data than the client needs, including the decrypted holder.
+        from fastapi.responses import JSONResponse
+
+        from app.services.payments import decrypt_holder
+
+        return JSONResponse(
+            status_code=status.HTTP_201_CREATED,
+            content={
+                **PaymentMethodResponse.model_validate(method).model_dump(mode="json"),
+                "holder": decrypt_holder(method, get_cipher()),
+                "holder_key_version": method.holder_key_version,
+                "merchant_id": str(method.merchant_id),
+            },
+        )
     return PaymentMethodResponse.model_validate(method)

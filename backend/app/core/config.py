@@ -91,6 +91,9 @@ class Settings(BaseSettings):
     # Shared with the merchant_mock container so the seeded endpoint verifies.
     MOCK_WEBHOOK_SECRET: str = ""
     MOCK_FAIL_FIRST_N: int = 0
+    # Shared secret for the lab-only reset route the scanner calls before a scan.
+    LAB_RESET_TOKEN: str = ""
+    LAB_API_URL: str = "http://lab_api:8000"
 
     ZAP_API_KEY: str = ""
 

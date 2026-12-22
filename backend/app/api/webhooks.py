@@ -19,6 +19,7 @@ from app.api.deps import (
 from app.core.config import get_settings
 from app.core.db import get_session
 from app.core.errors import AppError, NotFoundError
+from app.core.flawstate import get_flaws
 from app.core.ssrf import SsrfError, validate_webhook_url
 from app.models.base import utcnow
 from app.models.user import User
@@ -65,11 +66,12 @@ async def create_endpoint(
 ) -> WebhookEndpointCreatedResponse:
     merchant_id = require_merchant_actor(actor)
     settings = get_settings()
-    try:
-        # Validated at creation and again before every send.
-        validate_webhook_url(payload.url, settings.webhook_allowed_hosts)
-    except SsrfError as exc:
-        raise AppError("webhook_url_not_allowed", str(exc), 422) from exc
+    if not get_flaws().enabled("FLAW_SSRF"):
+        try:
+            # Validated at creation and again before every send.
+            validate_webhook_url(payload.url, settings.webhook_allowed_hosts)
+        except SsrfError as exc:
+            raise AppError("webhook_url_not_allowed", str(exc), 422) from exc
 
     existing = (
         await session.execute(

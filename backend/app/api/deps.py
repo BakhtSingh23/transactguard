@@ -6,6 +6,7 @@ import base64
 import json
 import uuid
 from dataclasses import dataclass
+from dataclasses import dataclass
 from datetime import datetime
 
 from fastapi import Depends, Header, Query, Request
@@ -14,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.db import get_session
 from app.core.errors import AppError, ForbiddenError, UnauthorizedError
+from app.core.flawstate import get_flaws
 from app.core.permissions import (
     CROSS_MERCHANT_ROLES,
     is_merchant_role,
@@ -57,6 +59,14 @@ async def get_current_user(
 ) -> User:
     settings = get_settings()
     token = _bearer(authorization)
+    if get_flaws().enabled("FLAW_JWT"):
+        claims = _unverified_claims(token)
+    else:
+        claims = _verified_claims(token, settings)
+    return await _load_user_from_claims(request, session, claims)
+
+
+def _verified_claims(token: str, settings):
     try:
         claims = decode_access_token(
             token,
@@ -68,7 +78,34 @@ async def get_current_user(
         raise UnauthorizedError("Access token expired.", code="token_expired") from exc
     except InvalidTokenError as exc:
         raise UnauthorizedError("Access token is not valid.", code="invalid_token") from exc
+    return claims
 
+
+@dataclass
+class _LabClaims:
+    sub: str
+    role: str
+    merchant_id: str | None
+    jti: str = "lab"
+
+
+def _unverified_claims(token: str) -> "_LabClaims":
+    """Lab flaw FLAW_JWT: the token is trusted without any verification."""
+    import jwt as pyjwt
+
+    try:
+        payload = pyjwt.decode(token, options={"verify_signature": False, "verify_exp": False})
+    except Exception as exc:
+        raise UnauthorizedError("Access token is not valid.", code="invalid_token") from exc
+    return _LabClaims(
+        sub=str(payload.get("sub", "")),
+        role=str(payload.get("role", "merchant_staff")),
+        merchant_id=payload.get("merchant_id"),
+    )
+
+
+async def _load_user_from_claims(request: Request, session: AsyncSession, claims) -> User:
+    settings = get_settings()
     try:
         user_id = uuid.UUID(claims.sub)
     except ValueError as exc:
@@ -109,6 +146,8 @@ def require_permission(permission: str):
     async def dependency(
         request: Request, user: User = Depends(get_current_user)
     ) -> User:
+        if get_flaws().enabled("FLAW_BFLA"):
+            return user
         if not role_has_permission(user.role, permission):
             await _audit_denial(request, user, permission)
             raise ForbiddenError()

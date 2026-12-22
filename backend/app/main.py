@@ -15,6 +15,7 @@ from app.core.config import ConfigError, Settings, get_settings
 from app.core.db import get_database
 from app.core.errors import install_error_handlers
 from app.core.flaws import FlawSet
+from app.core.flawstate import set_flaws
 from app.core.middleware import BodySizeLimitMiddleware, RequestContextMiddleware
 from app.core.redaction import install_redaction
 
@@ -37,6 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "with APP_MODE=lab."
         )
 
+    set_flaws(flaws)
     install_redaction(settings.LOG_LEVEL)
     if settings.database_is_sqlite:
         logger.warning(
@@ -68,10 +70,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.flaws = flaws
 
+    misconfigured = flaws.enabled("FLAW_MISCONFIG")
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.cors_origins,
-        allow_credentials=True,
+        allow_origins=["*"] if misconfigured else settings.cors_origins,
+        allow_credentials=not misconfigured,
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Request-ID"],
         expose_headers=["X-Request-ID", "Retry-After"],
@@ -79,10 +82,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.MAX_BODY_BYTES)
     app.add_middleware(
-        RequestContextMiddleware, enable_hsts=settings.APP_MODE == "production"
+        RequestContextMiddleware,
+        enable_hsts=settings.APP_MODE == "production",
+        enable_security_headers=not misconfigured,
     )
 
-    install_error_handlers(app)
+    install_error_handlers(app, verbose=misconfigured)
+    if settings.APP_MODE == "lab":
+        # Lab-only surface: the vulnerable search, the debug route and the
+        # unsigned webhook receiver. Mounted first so /payments/search is not
+        # captured by the /payments/{payment_id} route. Never mounted in the
+        # main application.
+        from app.api import lab
+
+        app.include_router(lab.router)
     app.include_router(api_router)
     # Health checks answer at the root as well, for container probes.
     app.include_router(health.router)

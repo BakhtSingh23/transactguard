@@ -15,6 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import FieldCipher
+from app.core.flawstate import get_flaws
 from app.core.errors import AppError, NotFoundError
 from app.models.base import utcnow
 from app.models.payment import Payment, PaymentEvent, PaymentMethod, Refund
@@ -127,7 +128,7 @@ async def _load_payment_for_update(
     session: AsyncSession, payment_id: uuid.UUID, merchant_id: uuid.UUID | None
 ) -> Payment:
     stmt = select(Payment).where(Payment.id == payment_id)
-    if merchant_id is not None:
+    if merchant_id is not None and not get_flaws().enabled("FLAW_BOLA"):
         stmt = stmt.where(Payment.merchant_id == merchant_id)
     payment = (await session.execute(stmt.with_for_update())).scalar_one_or_none()
     if payment is None:
@@ -378,7 +379,7 @@ async def get_payment(
     session: AsyncSession, payment_id: uuid.UUID, merchant_id: uuid.UUID | None
 ) -> Payment:
     stmt = select(Payment).where(Payment.id == payment_id)
-    if merchant_id is not None:
+    if merchant_id is not None and not get_flaws().enabled("FLAW_BOLA"):
         stmt = stmt.where(Payment.merchant_id == merchant_id)
     payment = (await session.execute(stmt)).scalar_one_or_none()
     if payment is None:

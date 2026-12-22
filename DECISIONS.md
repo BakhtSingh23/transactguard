@@ -146,10 +146,44 @@ tie.
     last 500 event IDs. It is a lab receiver, not a production endpoint; the
     specification only asks that repeated event IDs be ignored.
 
+## Lab target and scanner
+
+38. **The lab target is the same image with APP_MODE=lab, not a fork.** A fork
+    would drift. The flaws are small guarded branches in the real code, and the
+    startup guard refuses to run with any switch on outside lab mode.
+39. **The flaw registry is the single source of truth.** The switches, the check
+    metadata (title, OWASP category, severity, CVSS vector, remediation) and the
+    startup error all read one list, so a finding can never describe a flaw that
+    does not exist.
+40. **Lab-only routes are mounted only when APP_MODE=lab**: the injectable search,
+    the debug route and the unsigned receiver. The main app's surface stays exactly
+    as specified.
+41. **The scanner takes a target ID from a fixed server-side list** and refuses
+    anything else with 422. There is no code path that accepts a URL.
+42. **The scanner resets the lab through the lab's own route** (`POST /lab/reset`,
+    shared token) rather than reaching into the lab database. It keeps the scanner
+    HTTP-only, and the lab keeps its data.
+43. **The lab reset does not delete audit rows.** The audit log is append-only
+    everywhere, including in the lab; a reset that could wipe it would undermine
+    the point of the log.
+44. **A crashing check is recorded as an error and the scan continues.** Errors are
+    in the scan summary, never counted as passes, and a check error never closes or
+    verifies a finding.
+45. **Fingerprint = SHA-256(check_id + method + path_template + parameter)**, so a
+    finding keeps its identity across scans and its history accumulates.
+46. **Lifecycle: a re-detected fixed finding reopens; a fixed finding is verified
+    only by a later scan in which that check completed.** A person may not set
+    "verified" by hand (422), and accepted_risk / false_positive need a written
+    reason.
+47. **One scan per target at a time**, enforced by a check on queued/running scans
+    plus a single worker claim, and a request cap of 10 requests per second through
+    a shared governor. The rate-limit check sends at most 20 requests.
+48. **Severity is stored per finding with a CVSS 3.1 vector**; ZAP's High/Medium/
+    Low/Informational map onto the same five levels.
+
 ## Known limits
 
 - No real card network, no real money, no PCI scope.
-- The lab target, the scanner, ZAP, the dashboard and the Playwright run are not
-  built yet (phases 5-7).
+- ZAP, the dashboard and the Playwright run are not built yet (phases 6-7).
 - Compose, migrations against a live database, container-to-container webhook
   delivery and every concurrency test are written but unexecuted on this machine.
