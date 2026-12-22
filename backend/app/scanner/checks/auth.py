@@ -15,6 +15,7 @@ ADMIN_ROLES = {"admin", "analyst", "auditor"}
 
 class BrokenAuthCheck(Check):
     id = "auth.token_validation"
+    requires = ("merchant_a",)
     title = "Broken authentication: tampered, unsigned or expired tokens are accepted"
     owasp_category = "API2:2023"
     severity = "critical"
@@ -194,6 +195,7 @@ class MissingRateLimitCheck(Check):
 
 class FunctionLevelAccessCheck(Check):
     id = "auth.function_level_access"
+    requires = ("merchant_a", "merchant_staff")
     title = "Broken function level authorisation: a merchant role reaches admin routes"
     owasp_category = "API5:2023"
     severity = "critical"

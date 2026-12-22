@@ -50,6 +50,7 @@ async def _payment(context: ScanContext, role: str, amount: int = 1500) -> dict 
 
 class BolaCheck(Check):
     id = "bola.cross_merchant_payment"
+    requires = ("merchant_a", "merchant_b")
     title = "Broken object level authorisation: another merchant's payment is readable"
     owasp_category = "API1:2023"
     severity = "critical"
@@ -96,6 +97,7 @@ class BolaCheck(Check):
 
 class ExcessiveDataExposureCheck(Check):
     id = "data.excessive_exposure"
+    requires = ("merchant_a",)
     title = "Excessive data exposure: tokenisation returns the decrypted holder name"
     owasp_category = "API3:2023"
     severity = "high"
@@ -160,6 +162,7 @@ class ExcessiveDataExposureCheck(Check):
 
 class RefundReplayCheck(Check):
     id = "payments.refund_replay"
+    requires = ("merchant_a",)
     title = "Idempotency is ignored: a replayed refund is applied twice"
     owasp_category = "API6:2023"
     severity = "high"
@@ -240,6 +243,7 @@ class RefundReplayCheck(Check):
 
 class SsrfCheck(Check):
     id = "webhooks.ssrf"
+    requires = ("merchant_a",)
     title = "Server-side request forgery: a webhook to an internal address is accepted"
     owasp_category = "API7:2023"
     severity = "high"
@@ -292,6 +296,7 @@ class SsrfCheck(Check):
 
 class SqlInjectionCheck(Check):
     id = "search.sql_injection"
+    requires = ("merchant_a",)
     title = "SQL injection in payment search"
     owasp_category = "API8:2023"
     severity = "critical"

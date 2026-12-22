@@ -21,6 +21,9 @@ class Check(abc.ABC):
     cvss_vector: str = ""
     description: str = ""
     remediation: str = ""
+    # Roles this check needs a token for. If that login failed the check is
+    # recorded as an error, never as a silent pass.
+    requires: tuple[str, ...] = ()
 
     @abc.abstractmethod
     async def run(self, context: ScanContext) -> list[CheckOutcome]:

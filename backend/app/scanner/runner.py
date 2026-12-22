@@ -81,6 +81,17 @@ async def _reset_lab_seed(client: httpx.AsyncClient, base_url: str) -> str:
     return "ok" if response.status_code == 200 else f"error: {response.status_code}"
 
 
+async def _target_reachable(client: httpx.AsyncClient, base_url: str) -> tuple[bool, str]:
+    """A target that is not answering must never be reported as a clean scan."""
+    try:
+        response = await client.get(f"{base_url}/health", timeout=10.0)
+    except httpx.HTTPError as exc:
+        return False, f"{type(exc).__name__}: {exc}"[:200]
+    if response.status_code >= 500:
+        return False, f"health check returned {response.status_code}"
+    return True, "ok"
+
+
 def _credentials() -> dict[str, tuple[str, str]]:
     settings = get_settings()
     password = settings.SEED_PASSWORD
@@ -109,14 +120,39 @@ async def run_checks(
     if reset_state not in ("ok", "skipped"):
         logger.warning("lab seed reset %s", reset_state)
 
+    checks = all_checks()
+
+    reachable, detail = await _target_reachable(client, target.base_url)
+    if not reachable:
+        logger.error("scan target %s unreachable: %s", target.base_url, detail)
+        result.status = "failed"
+        result.errors = [
+            CheckError(check.id, f"target unreachable: {detail}"[:300]) for check in checks
+        ]
+        result.zap_status = "skipped_target_unreachable"
+        result.requests_made = context.governor.count
+        result.duration_seconds = (utcnow() - started).total_seconds()
+        return result
+
+    failed_logins: dict[str, str] = {}
     for role, (email, password) in _credentials().items():
         try:
-            await context.login(role, email, password)
+            token = await context.login(role, email, password)
         except httpx.HTTPError as exc:
+            failed_logins[role] = f"login for {role} failed: {type(exc).__name__}"
             logger.warning("login for %s failed: %s", role, type(exc).__name__)
+            continue
+        if token is None:
+            failed_logins[role] = f"login for {role} was rejected by the target"
+            logger.warning("login for %s was rejected", role)
 
-    checks = all_checks()
     for check in checks:
+        missing = [role for role in getattr(check, "requires", ()) if role not in context.tokens]
+        if missing:
+            message = failed_logins.get(missing[0], f"no token for {missing[0]}")
+            result.errors.append(CheckError(check.id, message[:300]))
+            logger.warning("check %s not run: %s", check.id, message)
+            continue
         try:
             outcomes = await asyncio.wait_for(check.run(context), timeout=CHECK_TIMEOUT_SECONDS)
         except asyncio.TimeoutError:
@@ -163,7 +199,7 @@ async def run_checks(
     result.findings = sort_findings(unique)
     result.requests_made = context.governor.count
     result.duration_seconds = (utcnow() - started).total_seconds()
-    result.status = "completed"
+    result.status = "completed" if result.checks_run else "failed"
     return result
 
 
@@ -290,7 +326,8 @@ async def persist_scan(
     summary = result.summary()
     summary.update(counts)
     summary["verified"] = verified
-    scan.status = "completed"
+    # Never claim a completed scan when the target never answered.
+    scan.status = result.status
     scan.finished_at = moment
     scan.summary = summary
     await session.flush()
